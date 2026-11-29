@@ -32,6 +32,13 @@ bat --style=plain  # 只留行号
 
 `bat` 默认接管 `less` 的分页行为，`q` 退出。输出到管道时自动关闭分页，可以直接 `bat file | rg pattern`。
 
+检查环境变量或配置时，用仓库里的 [`safecat`](../tools/safecat.html) 代替直接 `cat`，避免把值原样打到终端：
+
+```bash
+safecat ~/.env          # 按赋值遮盖值，保留普通注释和空行
+safecat --full ~/.env   # 分享前：完整隐藏值和注释
+```
+
 ## grep 与 ripgrep
 
 `grep` 按模式搜文本：
@@ -218,6 +225,13 @@ bat --style=plain  # 只留行号
 
 `bat` takes over `less`'s paging behavior by default; `q` quits. When output goes to a pipe, paging turns off automatically, so `bat file | rg pattern` works directly.
 
+For environment variables and configuration, use the repository's [`safecat`](../tools/safecat.html) instead of printing values directly with `cat`:
+
+```bash
+safecat ~/.env          # mask assigned values; preserve ordinary comments and blank lines
+safecat --full ~/.env   # before sharing: hide all values and comments
+```
+
 ## grep and ripgrep
 
 `grep` searches text by pattern:
@@ -403,6 +417,13 @@ bat --style=plain  # 只留行号
 ```
 
 `bat` はデフォルトで `less` のページング動作を引き継ぎ、`q` で終了します。パイプへの出力時はページングが自動でオフになるので、`bat file | rg pattern` がそのまま使えます。
+
+環境変数や設定を確認するときは、値をそのまま表示する `cat` の代わりにリポジトリの [`safecat`](../tools/safecat.html) を使います。
+
+```bash
+safecat ~/.env          # 値を隠し、通常のコメントと空行は残す
+safecat --full ~/.env   # 共有前：値とコメントをすべて隠す
+```
 
 ## grep と ripgrep
 

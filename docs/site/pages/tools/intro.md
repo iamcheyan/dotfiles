@@ -15,6 +15,7 @@
 
 | 工具 | 来源 | 入口 | 文档 |
 |---|---|---|---|
+| safecat | 仓库脚本 | `safecat` | [safecat](safecat.html) |
 | eza | 系统包（可选） | `l`、`ll`、`la` | [eza](eza.html) |
 | fd | Zinit | `fd`、`ffd` 后端 | [fd](fd.html) |
 | ripgrep | Zinit | `rg` | [ripgrep](ripgrep.html) |
@@ -125,6 +126,7 @@
 
 | Tool | Source | Entry | Doc |
 |---|---|---|---|
+| safecat | repository script | `safecat` | [safecat](safecat.html) |
 | eza | system package (optional) | `l`, `ll`, `la` | [eza](eza.html) |
 | fd | Zinit | `fd`, `ffd` backend | [fd](fd.html) |
 | ripgrep | Zinit | `rg` | [ripgrep](ripgrep.html) |
@@ -235,6 +237,7 @@ Find the tool in a table, then open its page. Every page follows the same struct
 
 | ツール | 出所 | 入口 | ドキュメント |
 |---|---|---|---|
+| safecat | リポジトリ内スクリプト | `safecat` | [safecat](safecat.html) |
 | eza | システムパッケージ（任意） | `l`、`ll`、`la` | [eza](eza.html) |
 | fd | Zinit | `fd`、`ffd` バックエンド | [fd](fd.html) |
 | ripgrep | Zinit | `rg` | [ripgrep](ripgrep.html) |
