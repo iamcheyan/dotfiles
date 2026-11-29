@@ -16,7 +16,7 @@
 set -g default-terminal "tmux-256color"
 set -as terminal-features ",*:RGB"
 set -as terminal-overrides ",*:Tc"
-set -g status-style "bg=#00aaaa,fg=#000000"
+set -g status-style "bg=#13a10e,fg=#000000"
 ```
 
 | 行 | 作用 |
@@ -24,7 +24,7 @@ set -g status-style "bg=#00aaaa,fg=#000000"
 | `default-terminal` | 声明 tmux 使用 256 色 terminfo |
 | `terminal-features` | 告诉应用支持 RGB |
 | `terminal-overrides` | 覆盖终端能力检测 |
-| `status-style` | 状态栏青底黑字，与 Neovim Blue 的状态区一致 |
+| `status-style` | 绿色背景、黑色文字；提示当前 tmux 状态 |
 
 三行真彩色配置缺一不可。只有 `default-terminal` 时，Neovim 的 `termguicolors` 可能不生效。
 
@@ -72,7 +72,7 @@ set -g allow-passthrough on
 ## 环境变量传递
 
 ```tmux
-set -ga update-environment "SSH_CLIENT SSH_CONNECTION SSH_TTY"
+set -ga update-environment "SSH_CLIENT SSH_CONNECTION SSH_TTY SSH_SESSION"
 ```
 
 新 pane 会继承这些变量，用于判断是否在 SSH 会话中。
@@ -89,11 +89,11 @@ set -g automatic-rename-format '#{b:pane_current_path}'
 ## 边框
 
 ```tmux
-set -g pane-border-style fg=#000080
-set -g pane-active-border-style fg=#55ffff
+set -g pane-border-style fg=colour236
+set -g pane-active-border-style fg=colour236
 ```
 
-非活动边框用深蓝，活动边框用青色，和 Neovim Blue 的分隔线一致。
+活动与非活动 pane 边框都使用 tmux 的 colour236。
 
 ## 关闭 extended-keys
 
@@ -177,7 +177,7 @@ run '~/.config/tmux/plugins/tpm/tpm'
 | extrakto | `Prefix + Tab` | fzf 模糊提取当前屏幕上的词条、路径或整行 |
 | tmux-notify | `Prefix + N` / `Alt+N` | 后台分屏长耗时命令完成提醒（保留 `Prefix + m` 标记分屏） |
 
-首次安装：`Prefix + I`。更新：`Prefix + U`。
+`init.sh` 会在部署配置后自动安装 TPM 和全部声明插件。手动安装或补装时按 `Prefix + I`；更新按 `Prefix + U`。
 
 ## 会话恢复
 
@@ -228,7 +228,7 @@ tmux show -g default-terminal                 # 查单个
 
 **颜色不对**：三层检查 `echo $TERM`、`tmux show -g default-terminal`、`tmux show -g terminal-features`。
 
-**插件没装**：`Prefix + I`。检查 `~/.config/tmux/plugins/`。
+**插件没装**：先运行 `bash scripts/install/install_tmux_plugins.sh`，或在 tmux 中按 `Prefix + I`；再检查 `~/.config/tmux/plugins/`。
 
 **`Ctrl+h/j/k/l` 不切 pane**：vim-tmux-navigator 需要 Neovim 侧配合。Neovim 配置已含。
 
@@ -242,9 +242,11 @@ tmux show -g default-terminal                 # 查单个
 
 ## 完整会话持久化（无需 chezmoi）
 
-`dotlink` 除主配置外，还部署 `restore.conf`、`restore-hooks.conf` 和 `scripts/`。这些文件提供 15 分钟保存、无 attached client 时的全会话保存、退出时的空快照保护、创建会话时的有效快照恢复和可选 Agent 继续会话处理。插件由 `init.sh` 自动安装；使用公开仓库即可获得完整配置。已有插件和快照不会随配置迁移删除。
+`dotlink` 除主配置外，还部署 `restore.conf`、`restore-hooks.conf` 和 `scripts/`。这些文件提供 15 分钟保存、无 attached client 时的全会话保存、退出时的空快照保护、创建会话时的有效快照恢复和可选 Agent 继续会话处理。`init.sh` 在 dotlink 后自动安装 TPM 和声明的插件，已有插件和快照会保留。
 
-`private.conf`、`private-after.conf` 只是可选覆盖，不再承载必须由 chezmoi 安装的功能。完整文件说明见仓库 [config/tmux/README.md](https://github.com/iamcheyan/dotfiles/blob/main/config/tmux/README.md)。
+`private.conf`、`private-after.conf` 只是可选覆盖，不再承载必须由 chezmoi 安装的功能。
+
+运行 `tt` 可在当前目录启动隔离的临时 tmux 服务器：它使用独立 socket、临时快照目录和普通配置；分离最后一个客户端或关闭最后一个窗格后会销毁，不读写普通会话快照。完整说明见仓库 [config/tmux/README.md](https://github.com/iamcheyan/dotfiles/blob/main/config/tmux/README.md)。
 
 <!-- lang:en -->
 > Summary: The option groups, key bindings, TPM plugins, and session restoration strategy in `tmux.conf`.
@@ -265,7 +267,7 @@ tmux show -g default-terminal                 # 查单个
 set -g default-terminal "tmux-256color"
 set -as terminal-features ",*:RGB"
 set -as terminal-overrides ",*:Tc"
-set -g status-style "bg=#00aaaa,fg=#000000"
+set -g status-style "bg=#13a10e,fg=#000000"
 ```
 
 | Line | Effect |
@@ -273,7 +275,7 @@ set -g status-style "bg=#00aaaa,fg=#000000"
 | `default-terminal` | Declares that tmux uses 256-color terminfo |
 | `terminal-features` | Tells applications that RGB is supported |
 | `terminal-overrides` | Overrides terminal capability detection |
-| `status-style` | Cyan background with black text, matching the Neovim Blue status area |
+| `status-style` | Green background with black text to make the tmux status bar distinct |
 
 All three true-color settings are required. With only `default-terminal`, Neovim's `termguicolors` may not work.
 
@@ -321,7 +323,7 @@ set -g allow-passthrough on
 ## Passing Environment Variables
 
 ```tmux
-set -ga update-environment "SSH_CLIENT SSH_CONNECTION SSH_TTY"
+set -ga update-environment "SSH_CLIENT SSH_CONNECTION SSH_TTY SSH_SESSION"
 ```
 
 New panes inherit these variables, which are used to determine whether the session is over SSH.
@@ -338,11 +340,11 @@ set -g automatic-rename-format '#{b:pane_current_path}'
 ## Borders
 
 ```tmux
-set -g pane-border-style fg=#000080
-set -g pane-active-border-style fg=#55ffff
+set -g pane-border-style fg=colour236
+set -g pane-active-border-style fg=colour236
 ```
 
-Inactive borders are dark blue and the active border is cyan, matching the Neovim Blue separators.
+Active and inactive pane borders both use tmux colour236.
 
 ## Disable extended-keys
 
@@ -426,7 +428,7 @@ run '~/.config/tmux/plugins/tpm/tpm'
 | extrakto | `Prefix + Tab` | Fuzzy-extract words, paths, or lines with fzf |
 | tmux-notify | `Prefix + N` / `Alt+N` | Alert when background pane commands finish |
 
-First install: `Prefix + I`. Update: `Prefix + U`.
+`init.sh` installs TPM and all declared plugins after deploying the configuration. Press `Prefix + I` for a manual install or retry; press `Prefix + U` to update.
 
 ## Session Restoration
 
@@ -477,7 +479,7 @@ tmux show -g default-terminal                 # 查单个
 
 **Colors are wrong**: Check the three layers with `echo $TERM`, `tmux show -g default-terminal`, and `tmux show -g terminal-features`.
 
-**Plugins are not installed**: Press `Prefix + I`. Check `~/.config/tmux/plugins/`.
+**Plugins are not installed**: Run `bash scripts/install/install_tmux_plugins.sh` or press `Prefix + I` inside tmux, then check `~/.config/tmux/plugins/`.
 
 **`Ctrl+h/j/k/l` does not switch panes**: vim-tmux-navigator needs cooperation from the Neovim side. The Neovim configuration already includes it.
 
@@ -488,6 +490,10 @@ tmux show -g default-terminal                 # 查单个
 **CJK character widths are wrong**: The `tmux-256color` terminfo may be incomplete. Check with `infocmp tmux-256color`.
 
 **Pasted text is corrupted**: `extended-keys off` handles most cases. If the problem persists, check the terminal's bracketed paste setting.
+
+## Disposable tmux workspace
+
+Run `tt` from any directory to start an isolated temporary tmux server with its own socket and snapshot directory. It uses the normal configuration. Detaching the last client or closing the final pane destroys the temporary server; it does not read or overwrite regular session snapshots. See the repository's [tmux configuration notes](https://github.com/iamcheyan/dotfiles/blob/main/config/tmux/README.md).
 
 <!-- lang:ja -->
 > 要約：`tmux.conf` の設定グループ、キー割り当て、TPM プラグイン、セッション復元方針について説明します。
@@ -508,7 +514,7 @@ tmux show -g default-terminal                 # 查单个
 set -g default-terminal "tmux-256color"
 set -as terminal-features ",*:RGB"
 set -as terminal-overrides ",*:Tc"
-set -g status-style "bg=#00aaaa,fg=#000000"
+set -g status-style "bg=#13a10e,fg=#000000"
 ```
 
 | 行 | 効果 |
@@ -516,7 +522,7 @@ set -g status-style "bg=#00aaaa,fg=#000000"
 | `default-terminal` | tmux が 256 色の terminfo を使うことを宣言します |
 | `terminal-features` | RGB に対応していることをアプリケーションに伝えます |
 | `terminal-overrides` | 端末機能の検出結果を上書きします |
-| `status-style` | シアン背景に黒文字を使い、Neovim Blue のステータス領域に合わせます |
+| `status-style` | 緑背景に黒文字を使い、tmux のステータスバーを見分けやすくします |
 
 真のカラー設定 3 行はすべて必要です。`default-terminal` だけでは、Neovim の `termguicolors` が動作しない場合があります。
 
@@ -564,7 +570,7 @@ set -g allow-passthrough on
 ## 環境変数の引き継ぎ
 
 ```tmux
-set -ga update-environment "SSH_CLIENT SSH_CONNECTION SSH_TTY"
+set -ga update-environment "SSH_CLIENT SSH_CONNECTION SSH_TTY SSH_SESSION"
 ```
 
 新しい pane はこれらの変数を引き継ぎ、SSH セッションかどうかの判定に使います。
@@ -581,11 +587,11 @@ set -g automatic-rename-format '#{b:pane_current_path}'
 ## 境界線
 
 ```tmux
-set -g pane-border-style fg=#000080
-set -g pane-active-border-style fg=#55ffff
+set -g pane-border-style fg=colour236
+set -g pane-active-border-style fg=colour236
 ```
 
-非アクティブな境界線はダークブルー、アクティブな境界線はシアンです。Neovim Blue の区切り線と揃えています。
+アクティブ・非アクティブの pane 境界線には、どちらも tmux の colour236 を使います。
 
 ## extended-keys を無効化
 
@@ -669,7 +675,7 @@ run '~/.config/tmux/plugins/tpm/tpm'
 | extrakto | `Prefix + Tab` | fzf で画面内の単語・パス・URL を抽出します |
 | tmux-notify | `Prefix + N` / `Alt+N` | バックグラウンド pane のコマンド完了を通知します |
 
-初回インストール：`Prefix + I`。更新：`Prefix + U`。
+`init.sh` は設定の配置後に TPM と宣言済みプラグインを自動インストールします。手動導入や再試行は tmux 内で `Prefix + I`、更新は `Prefix + U` です。
 
 ## セッションの復元
 
@@ -720,7 +726,7 @@ tmux show -g default-terminal                 # 查单个
 
 **色が正しくありません**：`echo $TERM`、`tmux show -g default-terminal`、`tmux show -g terminal-features` で 3 層を確認します。
 
-**プラグインがインストールされていません**：`Prefix + I` を押します。`~/.config/tmux/plugins/` を確認してください。
+**プラグインがインストールされていません**：`bash scripts/install/install_tmux_plugins.sh` を実行するか、tmux 内で `Prefix + I` を押して再試行し、`~/.config/tmux/plugins/` を確認してください。
 
 **`Ctrl+h/j/k/l` で pane を切り替えられません**：vim-tmux-navigator は Neovim 側の連携も必要です。Neovim の設定には含まれています。
 
@@ -732,10 +738,6 @@ tmux show -g default-terminal                 # 查单个
 
 **貼り付けた内容が崩れます**：`extended-keys off` で大部分の問題に対処しています。解決しない場合は、端末の bracketed paste 設定を確認してください。
 
-## TPM 自动初始化 / Automatic setup / 自動セットアップ
+## 使い捨て tmux ワークスペース
 
-`init.sh` 在 dotlink 后自动安装 TPM、安装并更新所有声明插件，无需首次手动按 `Prefix + I`。单独重试：`bash scripts/install/install_tmux_plugins.sh`。缺少 tmux/git 时提示并跳过；已有目录保留。
-
-After dotlink, initialization installs TPM and installs/updates declared plugins automatically, including minimal mode. Missing tmux/git skips setup. Existing directories are preserved.
-
-初期化は dotlink の後に TPM と宣言済みプラグインをインストール・更新します。minimal モードにも対応し、tmux/git がない場合はスキップします。既存ディレクトリを保持します。
+どのディレクトリからでも `tt` を実行すると、独立した socket とスナップショット用ディレクトリを持つ一時 tmux サーバーが起動します。通常の設定を使います。最後のクライアントを detach するか最後の pane を閉じると一時サーバーを破棄し、通常のセッション用スナップショットは読み書きしません。詳しくはリポジトリの [tmux 設定メモ](https://github.com/iamcheyan/dotfiles/blob/main/config/tmux/README.md)を参照してください。

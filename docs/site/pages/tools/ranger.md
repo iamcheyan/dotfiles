@@ -4,7 +4,7 @@
 
 ## 用途
 
-Ranger 用三栏布局浏览文件系统：左栏父目录、中栏当前目录、右栏预览。它支持图像/文本预览、批量选择、书签、标签页。本仓库装了 devicons 和 archives 两个插件。
+Ranger 用三栏布局浏览文件系统：左栏父目录、中栏当前目录、右栏预览。它支持图像/文本预览、批量选择、书签、标签页。本仓库保留 devicons 和 archives 可选插件配置，但 `init.sh` 不安装 Ranger，也会跳过这两个插件子模块。
 
 ## 来源与安装
 
@@ -12,7 +12,7 @@ Ranger 用三栏布局浏览文件系统：左栏父目录、中栏当前目录�
 |---|---|
 | 来源 | 系统包管理器 |
 | 配置 | `config/ranger/` → `~/.config/ranger/` |
-| 插件 | `ranger_devicons`、`archives`（都是 git 子模块） |
+| 可选插件 | `ranger_devicons`、`archives`（子模块；`init.sh` 不初始化） |
 
 ```bash
 # Debian / Ubuntu
@@ -23,11 +23,10 @@ sudo pacman -S ranger
 brew install ranger
 ```
 
-init.sh 会检查并克隆两个插件：
+当前 `init.sh` 不包含 Ranger 包，也会跳过 `config/ranger/` 下的子模块。需要 Ranger 时请按系统包管理器单独安装；需要插件时，可按需初始化对应子模块：
 
 ```bash
-git clone --depth 1 https://github.com/alexanderjeurissen/ranger_devicons.git "$plugin_dir"
-git clone --depth 1 https://github.com/maximtrp/ranger-archives.git "$plugin_dir"
+git submodule update --init -- config/ranger/plugins/ranger_devicons config/ranger/plugins/archives
 ```
 
 ## ra 包装函数
@@ -161,7 +160,7 @@ Ghostty 和普通终端通常不支持，此时预览区显示文件名而非图
 
 **图片不预览**：终端不支持图像协议，正常现象。
 
-**插件不生效**：子模块没初始化。`cd ~/dotfiles && git submodule update --init --recursive`。
+**插件不生效**：按需初始化 Ranger 插件子模块：`git submodule update --init -- config/ranger/plugins/ranger_devicons config/ranger/plugins/archives`。
 
 **`ra` 退出后目录没变**：Ranger 里没有正常退出（比如被 kill）。`--choosedir` 只在正常退出时写文件。
 
@@ -175,7 +174,7 @@ Ghostty 和普通终端通常不支持，此时预览区显示文件名而非图
 
 ## Purpose
 
-Ranger browses the filesystem with a three-column layout: parent directory on the left, current directory in the middle, preview on the right. It supports image/text previews, bulk selection, bookmarks and tabs. This repository installs two plugins: devicons and archives.
+Ranger browses the filesystem with a three-column layout: parent directory on the left, current directory in the middle, and preview on the right. It supports image/text previews, bulk selection, bookmarks and tabs. This repository keeps optional devicons and archives plugin configs, but `init.sh` does not install Ranger and deliberately skips both plugin submodules.
 
 ## Source and install
 
@@ -183,7 +182,7 @@ Ranger browses the filesystem with a three-column layout: parent directory on th
 |---|---|
 | Source | system package manager |
 | Config | `config/ranger/` → `~/.config/ranger/` |
-| Plugins | `ranger_devicons`, `archives` (both git submodules) |
+| Optional plugins | `ranger_devicons`, `archives` (submodules; not initialized by `init.sh`) |
 
 ```bash
 # Debian / Ubuntu
@@ -194,11 +193,10 @@ sudo pacman -S ranger
 brew install ranger
 ```
 
-init.sh checks for and clones the two plugins:
+`init.sh` does not install Ranger and skips submodules under `config/ranger/`. Install Ranger with your system package manager. If you want the plugins, initialize their submodules explicitly:
 
 ```bash
-git clone --depth 1 https://github.com/alexanderjeurissen/ranger_devicons.git "$plugin_dir"
-git clone --depth 1 https://github.com/maximtrp/ranger-archives.git "$plugin_dir"
+git submodule update --init -- config/ranger/plugins/ranger_devicons config/ranger/plugins/archives
 ```
 
 ## The ra wrapper function
@@ -332,7 +330,7 @@ Ghostty and ordinary terminals usually don't, in which case the preview pane sho
 
 **No image preview** — the terminal doesn't support an image protocol; this is expected.
 
-**Plugins not working** — the submodules aren't initialized. Run `cd ~/dotfiles && git submodule update --init --recursive`.
+**Plugins not working** — initialize the Ranger plugin submodules explicitly with `git submodule update --init -- config/ranger/plugins/ranger_devicons config/ranger/plugins/archives`.
 
 **Directory doesn't change after `ra` exits** — Ranger wasn't exited normally (for example it was killed). `--choosedir` only writes the file on a normal exit.
 
@@ -346,7 +344,7 @@ Ghostty and ordinary terminals usually don't, in which case the preview pane sho
 
 ## 用途
 
-Ranger は 3 カラムのレイアウトでファイルシステムを操作します。左が親ディレクトリ、中央が現在のディレクトリ、右がプレビューです。画像/テキストのプレビュー、一括選択、ブックマーク、タブに対応しています。本リポジトリでは devicons と archives の 2 つのプラグインを入れています。
+Ranger は 3 カラムでファイルシステムを操作します。左が親ディレクトリ、中央が現在のディレクトリ、右がプレビューです。画像/テキストのプレビュー、一括選択、ブックマーク、タブに対応しています。本リポジトリには devicons と archives の任意プラグイン設定がありますが、`init.sh` は Ranger をインストールせず、両方のプラグインサブモジュールも意図的にスキップします。
 
 ## ソースとインストール
 
@@ -354,7 +352,7 @@ Ranger は 3 カラムのレイアウトでファイルシステムを操作し�
 |---|---|
 | ソース | システムのパッケージマネージャ |
 | 設定 | `config/ranger/` → `~/.config/ranger/` |
-| プラグイン | `ranger_devicons`、`archives`（どちらも git サブモジュール） |
+| 任意プラグイン | `ranger_devicons`、`archives`（サブモジュール。`init.sh` は初期化しません） |
 
 ```bash
 # Debian / Ubuntu
@@ -365,11 +363,10 @@ sudo pacman -S ranger
 brew install ranger
 ```
 
-init.sh は 2 つのプラグインを確認してクローンします：
+`init.sh` は Ranger をインストールせず、`config/ranger/` 配下のサブモジュールもスキップします。Ranger はシステムのパッケージマネージャで別途インストールしてください。プラグインが必要なら、対象サブモジュールを明示的に初期化します：
 
 ```bash
-git clone --depth 1 https://github.com/alexanderjeurissen/ranger_devicons.git "$plugin_dir"
-git clone --depth 1 https://github.com/maximtrp/ranger-archives.git "$plugin_dir"
+git submodule update --init -- config/ranger/plugins/ranger_devicons config/ranger/plugins/archives
 ```
 
 ## ra ラッパー関数
@@ -503,7 +500,7 @@ Ghostty や一般的なターミナルは通常非対応で、その場合プレ
 
 **画像がプレビューされない**：ターミナルが画像プロトコルに非対応で、正常な挙動です。
 
-**プラグインが効かない**：サブモジュールが未初期化です。`cd ~/dotfiles && git submodule update --init --recursive` を実行します。
+**プラグインが効かない**：必要な Ranger プラグインサブモジュールを `git submodule update --init -- config/ranger/plugins/ranger_devicons config/ranger/plugins/archives` で明示的に初期化します。
 
 **`ra` 終了後にディレクトリが変わらない**：Ranger を正常に終了していません（kill された場合など）。`--choosedir` は正常終了時だけファイルを書き込みます。
 

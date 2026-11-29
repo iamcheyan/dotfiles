@@ -18,6 +18,9 @@
 | `config/vim/vimrc` | `~/.vimrc` | Vim 通用配置 |
 | `config/nvim` | `~/.config/nvim` | Neovim（子模块） |
 | `config/tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | tmux 主配置 |
+| `config/tmux/restore.conf` | `~/.config/tmux/restore.conf` | 会话保存与恢复选项 |
+| `config/tmux/restore-hooks.conf` | `~/.config/tmux/restore-hooks.conf` | 会话保存与恢复保护钩子 |
+| `config/tmux/scripts` | `~/.config/tmux/scripts` | tmux 持久化辅助脚本 |
 | `config/vifm/vifmrc` | `~/.config/vifm/vifmrc` | Vifm 主配置 |
 | `config/vifm/colors` | `~/.config/vifm/colors` | Vifm 配色 |
 | `config/vifm/scripts` | `~/.config/vifm/scripts` | Vifm 脚本 |
@@ -123,6 +126,9 @@ The `[link]` section of `dotlink/dotlinkrc`:
 | `config/vim/vimrc` | `~/.vimrc` | Common Vim configuration |
 | `config/nvim` | `~/.config/nvim` | Neovim (submodule) |
 | `config/tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | tmux main configuration |
+| `config/tmux/restore.conf` | `~/.config/tmux/restore.conf` | Session save and restore options |
+| `config/tmux/restore-hooks.conf` | `~/.config/tmux/restore-hooks.conf` | Session save/restore safety hooks |
+| `config/tmux/scripts` | `~/.config/tmux/scripts` | tmux persistence helper scripts |
 | `config/vifm/vifmrc` | `~/.config/vifm/vifmrc` | Vifm main configuration |
 | `config/vifm/colors` | `~/.config/vifm/colors` | Vifm colors |
 | `config/vifm/scripts` | `~/.config/vifm/scripts` | Vifm scripts |
@@ -228,6 +234,9 @@ bash ~/dotfiles/dotlink/dotlink link    # 再执行
 | `config/vim/vimrc` | `~/.vimrc` | Vim の共通設定 |
 | `config/nvim` | `~/.config/nvim` | Neovim（サブモジュール） |
 | `config/tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | tmux のメイン設定 |
+| `config/tmux/restore.conf` | `~/.config/tmux/restore.conf` | セッション保存と復元の設定 |
+| `config/tmux/restore-hooks.conf` | `~/.config/tmux/restore-hooks.conf` | セッション保存・復元の保護 hook |
+| `config/tmux/scripts` | `~/.config/tmux/scripts` | tmux 永続化の補助スクリプト |
 | `config/vifm/vifmrc` | `~/.config/vifm/vifmrc` | Vifm のメイン設定 |
 | `config/vifm/colors` | `~/.config/vifm/colors` | Vifm の配色 |
 | `config/vifm/scripts` | `~/.config/vifm/scripts` | Vifm のスクリプト |

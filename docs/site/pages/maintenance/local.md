@@ -77,16 +77,9 @@ export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --height 60%"
 bindkey '^R' fzf-history-widget
 ```
 
-### 为什么最后加载
+### 加载顺序与覆盖范围
 
-`local/` 在 `zshrc` 最末尾 source，所以：
-
-- 可以覆盖前面所有 `alias`
-- 可以覆盖 `bindkey`
-- 可以覆盖 `export` 的变量
-- 可以重定义函数
-
-这是有意设计的：私人配置优先级最高。
+当前 `zshrc` 在公共 aliases 和主要插件初始化后 source `local/*.zsh`，随后仍会定义一些公共 helper、初始化可选 widgets/completions，并调整 PATH。因此 `local/` 可以覆盖此前的别名和设置；若后续启动步骤定义了同名函数、绑定或改动 PATH，最终值可能再次变化。
 
 ### 不要放什么
 
@@ -109,7 +102,7 @@ bindkey '^R' fzf-history-widget
 
 顺序：先加载私有的 `~/.config/aliases.conf`，再加载公开的 `aliases.conf`。
 
-**注意顺序**：公开配置在后，会覆盖同名的私有定义。想覆盖公开别名，应该用 `local/`（它最后加载）。
+**注意顺序**：公开 `aliases.conf` 在私有 `~/.config/aliases.conf` 之后加载，所以同名别名以公共定义为准。`local/*.zsh` 在公共 aliases 后加载，适合覆盖这些别名；但 zshrc 后面仍有 helper 和工具初始化，可能再次设置同名函数、绑定或 PATH。
 
 ### 为什么存在这个机制
 
@@ -121,8 +114,8 @@ Chezmoi 会创建 `~/.config/aliases.conf` 作为私有扩展点。这样私有�
 |---|---|---|
 | 位置 | 仓库外 | 仓库内 |
 | 管理 | Chezmoi 或手动 | 手动 |
-| 加载顺序 | 中 | 最后 |
-| 适合 | 私有别名 | 覆盖任何配置 |
+| 加载顺序 | 公共 aliases 之前 | 公共 aliases 之后、后续 helper 初始化之前 |
+| 适合 | 私有别名 | 覆盖公共 aliases 与前置设置；留意后续启动初始化 |
 
 ## aliases/ 子仓库
 
@@ -285,16 +278,9 @@ export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --height 60%"
 bindkey '^R' fzf-history-widget
 ```
 
-### Why it is loaded last
+### Load order and override scope
 
-`local/` is sourced at the very end of `zshrc`, so:
-
-- It can override every earlier `alias`
-- It can override `bindkey`
-- It can override variables set with `export`
-- It can redefine functions
-
-This is deliberate design: private configuration has the highest priority.
+The current `zshrc` sources `local/*.zsh` after public aliases and the main plugin setup, then continues with public helper definitions, optional widgets/completions, and PATH adjustments. A local file can override aliases and settings established earlier; later startup steps can still replace a same-named function, binding, or PATH value.
 
 ### What not to put there
 
@@ -317,7 +303,7 @@ Keys should go into the system keychain, a password manager, or at least a separ
 
 Order: the private `~/.config/aliases.conf` is loaded first, then the public `aliases.conf`.
 
-**Note the order**: because the public configuration comes second, it overrides private definitions of the same name. To override a public alias, use `local/` (which is loaded last).
+**Note the order**: public `aliases.conf` loads after the private `~/.config/aliases.conf`, so public definitions win on name conflicts. `local/*.zsh` loads after the public aliases and can override them, but later helper and tool initialization in zshrc may set a same-named function, binding, or PATH value again.
 
 ### Why this mechanism exists
 
@@ -329,8 +315,8 @@ Chezmoi creates `~/.config/aliases.conf` as a private extension point. This way 
 |---|---|---|
 | Location | Outside the repository | Inside the repository |
 | Management | Chezmoi or manual | Manual |
-| Load order | Middle | Last |
-| Suited for | Private aliases | Overriding anything |
+| Load order | Before public aliases | After public aliases, before later helper initialization |
+| Suited for | Private aliases | Overriding public aliases and earlier settings; later startup steps may still take precedence |
 
 ## The aliases/ Sub-Repository
 
@@ -493,16 +479,9 @@ export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --height 60%"
 bindkey '^R' fzf-history-widget
 ```
 
-### 最後に読み込まれる理由
+### 読み込み順序と上書き範囲
 
-`local/` は `zshrc` の最も末尾で source されるため：
-
-- それ以前のすべての `alias` を上書きできます
-- `bindkey` を上書きできます
-- `export` された変数を上書きできます
-- 関数を再定義できます
-
-これは意図的な設計です：プライベート設定の優先度が最も高くなります。
+現在の `zshrc` は公開 aliases と主要プラグインの初期化後に `local/*.zsh` を source し、その後も公開 helper の定義、任意 widgets/completions の初期化、PATH の調整を続けます。`local/` から先に設定された alias や値は上書きできますが、後続の起動処理が同名の関数・キー設定・PATH を再度変更する場合があります。
 
 ### 置くべきでないもの
 
@@ -525,7 +504,7 @@ bindkey '^R' fzf-history-widget
 
 順序：まずプライベートの `~/.config/aliases.conf` を読み込み、次に公開の `aliases.conf` を読み込みます。
 
-**順序に注意**：公開設定が後なので、同名のプライベートな定義を上書きします。公開エイリアスを上書きしたい場合は `local/`（最後に読み込まれる）を使います。
+**順序に注意**：公開 `aliases.conf` はプライベートな `~/.config/aliases.conf` の後に読み込まれるため、同名なら公開側が有効です。`local/*.zsh` は公開 aliases の後に読み込まれ、公開 alias を上書きできます。ただし zshrc の後続 helper やツール初期化が同名の関数・キー設定・PATH を再設定する場合があります。
 
 ### このメカニズムが存在する理由
 
@@ -537,8 +516,8 @@ Chezmoi はプライベートな拡張ポイントとして `~/.config/aliases.c
 |---|---|---|
 | 場所 | リポジトリ外 | リポジトリ内 |
 | 管理 | Chezmoi または手動 | 手動 |
-| 読み込み順序 | 中 | 最後 |
-| 適した用途 | プライベートなエイリアス | あらゆる設定の上書き |
+| 読み込み順序 | 公開 aliases より前 | 公開 aliases の後、後続 helper の初期化より前 |
+| 適した用途 | プライベートなエイリアス | 公開 aliases と前段の設定の上書き。後続初期化には注意 |
 
 ## aliases/ サブリポジトリ
 

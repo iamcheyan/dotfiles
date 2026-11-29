@@ -165,6 +165,8 @@ diff -r dir1 dir2    # 递归比较目录
 colordiff a b        # 带颜色（本机可装）
 ```
 
+本仓库的 `vidiff` 函数用 Vim/Neovim diff 模式比较两个文件：`vidiff a b`；不传文件时会创建一对临时空文件供快速粘贴和对比。
+
 **jq** 处理 JSON，本机与 `gh`、`curl` 配合最频繁：
 
 ```bash
@@ -358,6 +360,8 @@ diff -r dir1 dir2    # 递归比较目录
 colordiff a b        # 带颜色（本机可装）
 ```
 
+The repository's `vidiff` shell function opens two files in Vim/Neovim diff mode: `vidiff a b`. With no file arguments, it creates two temporary empty files for a quick paste-and-compare session.
+
 **jq** processes JSON and pairs with `gh` and `curl` most often on this machine:
 
 ```bash
@@ -550,6 +554,8 @@ diff -u a b          # 统一格式（打补丁、看 PR 都用这个）
 diff -r dir1 dir2    # 递归比较目录
 colordiff a b        # 带颜色（本机可装）
 ```
+
+本リポジトリの `vidiff` 関数は Vim/Neovim の diff モードで 2 つのファイルを比較します：`vidiff a b`。引数を省略すると、貼り付けて比較できる一時空ファイルを 2 つ作成します。
 
 **jq** は JSON を処理し、本機では `gh` や `curl` と組み合わせる頻度が最も高いツールです：
 

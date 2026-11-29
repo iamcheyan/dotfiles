@@ -74,15 +74,15 @@ zsh_plugins_load_main            vi-mode、autosuggestions、forgit、语法高�
 plugins/fzf/fzf.zsh              f / ffd
 atuin / zoxide 的 shell hook
 vi 别名、EDITOR/VISUAL
-aliases.conf + ~/.config/aliases.conf
-local/*.zsh
+~/.config/aliases.conf -> aliases.conf -> local/*.zsh
+later startup helpers, widgets, completions, PATH adjustments
 ```
 
 关键点：
 
 - `zsh-plugins.zsh` 在这一步**只定义函数**，真正执行在后面的三个阶段。
 - `prompt.zsh` 包在 `[[ -t 1 ]]` 里，非交互场景不加载 Starship。
-- `local/` 最后加载，所以私人配置能覆盖前面所有设置。
+- `local/` 在公共 aliases 和主要插件设置后加载，可覆盖此前的别名、变量与绑定。但启动文件接着还会定义 helper、初始化可选 widgets/completions，并调整 PATH；这些后续步骤若设置同名项，会再次影响最终值。
 
 ## 第五段：交互增强
 
@@ -207,15 +207,15 @@ zsh_plugins_load_main            vi-mode、autosuggestions、forgit、语法高�
 plugins/fzf/fzf.zsh              f / ffd
 atuin / zoxide 的 shell hook
 vi 别名、EDITOR/VISUAL
-aliases.conf + ~/.config/aliases.conf
-local/*.zsh
+~/.config/aliases.conf -> aliases.conf -> local/*.zsh
+later startup helpers, widgets, completions, PATH adjustments
 ```
 
 Key points:
 
 - At this step `zsh-plugins.zsh` **only defines functions**; actual execution happens in the three later stages.
 - `prompt.zsh` is wrapped in `[[ -t 1 ]]`, so Starship isn't loaded in non-interactive contexts.
-- `local/` loads last, so private configuration can override everything above it.
+- `local/` loads after the public aliases and main plugin setup, so it can override those earlier aliases, variables, and bindings. Startup then defines helpers, initializes optional widgets/completions, and adjusts PATH; a later step can still replace a same-named function, binding, or path value.
 
 ## Section 5: interactive enhancements
 
@@ -340,15 +340,15 @@ zsh_plugins_load_main            vi-mode、autosuggestions、forgit、语法高�
 plugins/fzf/fzf.zsh              f / ffd
 atuin / zoxide 的 shell hook
 vi 别名、EDITOR/VISUAL
-aliases.conf + ~/.config/aliases.conf
-local/*.zsh
+~/.config/aliases.conf -> aliases.conf -> local/*.zsh
+later startup helpers, widgets, completions, PATH adjustments
 ```
 
 ポイント：
 
 - この時点で `zsh-plugins.zsh` は**関数を定義するだけ**で、実際の実行は後の 3 段階で行われます。
 - `prompt.zsh` は `[[ -t 1 ]]` で包まれており、非対話の場面では Starship をロードしません。
-- `local/` が最後にロードされるため、プライベート設定が前のすべての設定を上書きできます。
+- `local/` は公開 aliases と主要プラグイン設定の後に読み込まれるため、それ以前の alias・変数・キー設定を上書きできます。ただし、その後に helper 関数の定義、任意 widgets/completions の初期化、PATH の調整が続きます。同名の項目は後続処理で再度変更される場合があります。
 
 ## 第 5 段：インタラクティブ強化
 

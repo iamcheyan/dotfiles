@@ -101,7 +101,7 @@ python3 docs/site/build.py
 输出：
 
 ```text
-Built 74 documents + index into build/site
+Built 134 pages + index + changes into build/site
 ```
 
 检查：
@@ -275,7 +275,7 @@ python3 docs/site/build.py
 Output:
 
 ```text
-Built 74 documents + index into build/site
+Built 134 pages + index + changes into build/site
 ```
 
 Checks:
@@ -449,7 +449,7 @@ python3 docs/site/build.py
 出力：
 
 ```text
-Built 74 documents + index into build/site
+Built 134 pages + index + changes into build/site
 ```
 
 チェック：

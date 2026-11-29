@@ -82,7 +82,7 @@ Atuin 会导入 Zsh 的历史，但新命令写进 SQLite。所以 `grep ~/.zsh_
 bindkey '^R'
 ```
 
-输出里如果是 `fzf-history-widget` 就是 fzf 接管；如果是 `atuin-search` 之类就是 Atuin。想明确指定，在 `local/` 里加自己的 `bindkey`，因为它最后加载。
+输出里如果是 `fzf-history-widget` 就是 fzf 接管；如果是 `atuin-search` 之类就是 Atuin。想明确指定，可在 `local/` 里加 `bindkey`，但 vi-mode 后续初始化 hook 可能再次调整绑定；请在新开的交互 shell 中运行 `bindkey '^R'` 验证最终结果。
 
 ## 历史相关的坑
 
@@ -176,7 +176,7 @@ To check the current state:
 bindkey '^R'
 ```
 
-If the output shows `fzf-history-widget`, fzf has taken over; if it shows something like `atuin-search`, it's Atuin. To specify explicitly, add your own `bindkey` in `local/`, because it loads last.
+If the output shows `fzf-history-widget`, fzf has taken over; if it shows something like `atuin-search`, it's Atuin. To specify explicitly, add a `bindkey` in `local/`, then verify it in a fresh interactive shell with `bindkey '^R'`; a later vi-mode initialization hook can adjust bindings again.
 
 ## History pitfalls
 
@@ -270,7 +270,7 @@ Atuin は Zsh の履歴を取り込みますが、新しいコマンドは SQLit
 bindkey '^R'
 ```
 
-出力が `fzf-history-widget` なら fzf が、`atuin-search` のような表示なら Atuin が引き受けています。明示的に指定したい場合は、`local/` に自分の `bindkey` を追加してください。最後にロードされるためです。
+出力が `fzf-history-widget` なら fzf が、`atuin-search` のような表示なら Atuin が引き受けています。明示的に指定するには `local/` に `bindkey` を追加し、新しい対話 shell で `bindkey '^R'` を確認してください。後続の vi-mode 初期化 hook が binding を変更する場合があります。
 
 ## 履歴まわりの落とし穴
 

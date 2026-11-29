@@ -10,6 +10,8 @@
 | 部署目标 | `~/.config/ranger/` |
 | 是否自动链接 | 是（整个目录） |
 
+配置目录会自动链接；`init.sh` 不安装 Ranger，也跳过 `config/ranger/` 下的插件子模块。需要时请自行安装 Ranger，并按需初始化插件。
+
 目录结构：
 
 ```text
@@ -183,6 +185,8 @@ ls ~/.config/ranger/plugins/
 | Deployment target | `~/.config/ranger/` |
 | Automatically linked | Yes (entire directory) |
 
+The configuration directory is linked automatically, but `init.sh` does not install Ranger and skips plugin submodules under `config/ranger/`. Install Ranger yourself and initialize plugins only if you need them.
+
 Directory structure:
 
 ```text
@@ -355,6 +359,8 @@ The plugin directory should be a symlink or a real directory, and it should cont
 | リポジトリのソース | `config/ranger/` |
 | 配置先 | `~/.config/ranger/` |
 | 自動リンク | はい（ディレクトリ全体） |
+
+設定ディレクトリは自動リンクされますが、`init.sh` は Ranger をインストールせず、`config/ranger/` 配下のプラグインサブモジュールもスキップします。必要な場合は Ranger を別途インストールし、使うプラグインを初期化してください。
 
 ディレクトリ構成：
 

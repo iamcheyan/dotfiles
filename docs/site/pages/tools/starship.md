@@ -71,8 +71,8 @@ style = "bold #50fa7b"
 
 ```toml
 [git_branch]
-symbol = " "
-style = "bold purple"
+symbol = ""
+style = "bold #55ffff"
 
 [git_status]
 ahead = "⇡${count}"
@@ -110,7 +110,7 @@ format = '[$symbol(${version} )(\($virtualenv\) )](bold yellow)'
 |---|---|
 | docker_context | 非默认 Docker context 名 |
 | kubernetes | context 和 namespace |
-| aws | profile 和 region |
+| aws | AWS profile（提示符只显示 profile，不显示 region） |
 | terraform | workspace |
 
 这些默认是 `disabled = false`，只要检测到对应配置就显示。如果你不用它们，可以在 `local/` 里覆盖成 `disabled = true`。
@@ -240,7 +240,7 @@ The python module also displays the virtual environment name.
 |---|---|
 | docker_context | Non-default Docker context name |
 | kubernetes | Context and namespace |
-| aws | Profile and region |
+| aws | AWS profile (the prompt shows the profile, not the region) |
 | terraform | Workspace |
 
 These are enabled by default and appear when the corresponding configuration is detected. If you do not use them, override them to `disabled = true` in `local/`.
@@ -330,8 +330,8 @@ style = "bold #50fa7b"
 
 ```toml
 [git_branch]
-symbol = " "
-style = "bold purple"
+symbol = ""
+style = "bold #55ffff"
 
 [git_status]
 ahead = "⇡${count}"
@@ -428,7 +428,7 @@ python モジュールは仮想環境名も表示します。
 |---|---|
 | docker_context | 既定以外の Docker context 名 |
 | kubernetes | context と namespace |
-| aws | profile と region |
+| aws | AWS profile（プロンプトには profile を表示し、region は表示しません） |
 | terraform | workspace |
 
 これらは既定で有効で、対応する設定が検出されると表示します。使わない場合は `local/` で `disabled = true` に上書きできます。
@@ -518,8 +518,8 @@ style = "bold #50fa7b"
 
 ```toml
 [git_branch]
-symbol = " "
-style = "bold purple"
+symbol = ""
+style = "bold #55ffff"
 
 [git_status]
 ahead = "⇡${count}"

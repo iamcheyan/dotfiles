@@ -48,7 +48,7 @@ $status$cmd_duration$jobs
 | `java` | `pom.xml`、`build.gradle` 等 |
 | `docker_context` | 设置了非默认 docker context |
 | `kubernetes` | 有 kube context |
-| `aws` | 有 AWS profile 或 region |
+| `aws` | 检测到 AWS 配置时；提示符显示 profile，不显示 region |
 | `terraform` | 在 Terraform 目录 |
 | `cmd_duration` | 命令耗时超过 2000ms |
 | `time` | 总是，格式 `%H:%M` |
@@ -144,6 +144,9 @@ set -g @plugin 'tmux-plugins/tmux-continuum'
 set -g @plugin 'tmux-plugins/tmux-yank'
 set -g @plugin 'christoomey/vim-tmux-navigator'
 set -g @plugin 'sainnhe/tmux-fzf'
+set -g @plugin 'fcsonline/tmux-thumbs'
+set -g @plugin 'laktak/extrakto'
+set -g @plugin 'rickstaa/tmux-notify'
 ```
 
 | 插件 | 作用 |
@@ -155,8 +158,11 @@ set -g @plugin 'sainnhe/tmux-fzf'
 | `tmux-yank` | 复制到系统剪贴板 |
 | `vim-tmux-navigator` | `Ctrl+h/j/k/l` 在 Neovim 和 tmux pane 间无缝切换 |
 | `tmux-fzf` | 用 fzf 选择 session/window/pane |
+| `tmux-thumbs` | `Prefix + T`：快速选中并复制屏幕上的路径、Hash、URL |
+| `extrakto` | `Prefix + Tab`：用 fzf 提取屏幕上的词条和路径 |
+| `tmux-notify` | `Prefix + N`：后台分屏命令完成时提醒 |
 
-首次安装插件：`Prefix + I`。更新：`Prefix + U`。
+`init.sh` 在部署配置后自动安装 TPM 和声明插件。手动补装按 `Prefix + I`，更新按 `Prefix + U`。
 
 ### 会话恢复
 
@@ -252,7 +258,7 @@ $status$cmd_duration$jobs
 | `java` | `pom.xml`, `build.gradle`, etc. |
 | `docker_context` | A non-default docker context is set |
 | `kubernetes` | A kube context exists |
-| `aws` | An AWS profile or region exists |
+| `aws` | AWS configuration is detected; the prompt shows the profile, not the region |
 | `terraform` | Inside a Terraform directory |
 | `cmd_duration` | Command took longer than 2000ms |
 | `time` | Always, format `%H:%M` |
@@ -348,6 +354,9 @@ set -g @plugin 'tmux-plugins/tmux-continuum'
 set -g @plugin 'tmux-plugins/tmux-yank'
 set -g @plugin 'christoomey/vim-tmux-navigator'
 set -g @plugin 'sainnhe/tmux-fzf'
+set -g @plugin 'fcsonline/tmux-thumbs'
+set -g @plugin 'laktak/extrakto'
+set -g @plugin 'rickstaa/tmux-notify'
 ```
 
 | Plugin | Purpose |
@@ -359,8 +368,11 @@ set -g @plugin 'sainnhe/tmux-fzf'
 | `tmux-yank` | Copy to the system clipboard |
 | `vim-tmux-navigator` | `Ctrl+h/j/k/l` moves seamlessly between Neovim and tmux panes |
 | `tmux-fzf` | Pick session/window/pane with fzf |
+| `tmux-thumbs` | `Prefix + T`: hint-select and copy paths, hashes, and URLs from the pane |
+| `extrakto` | `Prefix + Tab`: use fzf to extract words and paths from the pane |
+| `tmux-notify` | `Prefix + N`: notify when a background pane command finishes |
 
-First-time plugin install: `Prefix + I`. Update: `Prefix + U`.
+`init.sh` installs TPM and declared plugins after deploying the configuration. Press `Prefix + I` to install or retry manually; press `Prefix + U` to update.
 
 ### Session restore
 
@@ -456,7 +468,7 @@ $status$cmd_duration$jobs
 | `java` | `pom.xml`、`build.gradle` など |
 | `docker_context` | デフォルト以外の docker context が設定されている |
 | `kubernetes` | kube context がある |
-| `aws` | AWS profile か region がある |
+| `aws` | AWS 設定が検出されたとき。プロンプトには profile を表示し、region は表示しません |
 | `terraform` | Terraform ディレクトリ内 |
 | `cmd_duration` | コマンドが 2000ms を超えた |
 | `time` | 常時。形式は `%H:%M` |
@@ -552,6 +564,9 @@ set -g @plugin 'tmux-plugins/tmux-continuum'
 set -g @plugin 'tmux-plugins/tmux-yank'
 set -g @plugin 'christoomey/vim-tmux-navigator'
 set -g @plugin 'sainnhe/tmux-fzf'
+set -g @plugin 'fcsonline/tmux-thumbs'
+set -g @plugin 'laktak/extrakto'
+set -g @plugin 'rickstaa/tmux-notify'
 ```
 
 | プラグイン | 役割 |
@@ -563,8 +578,11 @@ set -g @plugin 'sainnhe/tmux-fzf'
 | `tmux-yank` | システムクリップボードへのコピー |
 | `vim-tmux-navigator` | `Ctrl+h/j/k/l` で Neovim と tmux pane をシームレスに移動 |
 | `tmux-fzf` | fzf で session/window/pane を選択 |
+| `tmux-thumbs` | `Prefix + T`：画面上のパス、Hash、URL をヒントで選んでコピー |
+| `extrakto` | `Prefix + Tab`：fzf で画面上の語句やパスを抽出 |
+| `tmux-notify` | `Prefix + N`：バックグラウンド pane のコマンド完了を通知 |
 
-初回のプラグインインストールは `Prefix + I`。更新は `Prefix + U`。
+`init.sh` は設定配置後に TPM と宣言済みプラグインを自動インストールします。手動導入や再試行は `Prefix + I`、更新は `Prefix + U` です。
 
 ### セッション復元
 

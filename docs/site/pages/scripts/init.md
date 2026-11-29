@@ -176,6 +176,8 @@ bash dotlink/dotlink link
 
 **NixOS 上装不了 Docker**：预期行为，脚本明确跳过。
 
+`dotlink` 后，`init.sh` 会自动安装 TPM 和 tmux 配置中声明的插件；缺少 tmux 或 Git 时会跳过。单独重试：`bash scripts/install/install_tmux_plugins.sh`。Ranger 不会自动安装，`config/ranger/` 下的插件子模块也会跳过。
+
 <!-- lang:en -->
 
 > Summary: init.sh's 11 steps, its failure strategy, its platform branches, and why the steps are ordered the way they are.
@@ -356,6 +358,8 @@ There's no need to re-run `init.sh`.
 **`~/.zshrc` is still the old file**: Step 9 failed. Manually run `bash dotlink/dotlink link`.
 
 **Docker can't be installed on NixOS**: expected behavior; the script skips it deliberately.
+
+After dotlink, `init.sh` automatically installs TPM and the plugins declared in the tmux configuration. Setup is skipped if tmux or Git is missing; retry it with `bash scripts/install/install_tmux_plugins.sh`. Ranger is not installed, and plugin submodules under `config/ranger/` are skipped.
 
 <!-- lang:ja -->
 
@@ -538,12 +542,4 @@ bash dotlink/dotlink link
 
 **NixOS で Docker を入れられない**：想定内の動作です。スクリプトは明示的にスキップします。
 
-## TPM 自动初始化 / Automatic setup / 自動セットアップ
-
-`init.sh` 在 dotlink 后自动安装 TPM、安装并更新所有声明插件，无需首次手动按 `Prefix + I`。单独重试：`bash scripts/install/install_tmux_plugins.sh`。缺少 tmux/git 时提示并跳过；已有目录保留。
-
-After dotlink, initialization installs TPM and installs/updates declared plugins automatically, including minimal mode. Missing tmux/git skips setup. Existing directories are preserved.
-
-初期化は dotlink の後に TPM と宣言済みプラグインをインストール・更新します。minimal モードにも対応し、tmux/git がない場合はスキップします。既存ディレクトリを保持します。
-
-初始化不再安装 Ranger 或下载其插件；保留已有 Ranger 配置供手动使用。子模块初始化跳过 `config/ranger/`，其他子模块照常初始化。
+dotlink の後、`init.sh` は TPM と tmux 設定で宣言されたプラグインを自動インストールします。tmux または Git がない場合はスキップします。再試行は `bash scripts/install/install_tmux_plugins.sh` を実行してください。Ranger は自動インストールされず、`config/ranger/` 配下のプラグインサブモジュールもスキップされます。

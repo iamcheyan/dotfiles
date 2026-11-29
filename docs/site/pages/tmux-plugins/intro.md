@@ -27,18 +27,16 @@ run-shell 'tmux set-environment -g TMUX_PLUGIN_MANAGER_PATH "$HOME/.config/tmux/
 
 插件装在 `~/.config/tmux/plugins/`，不在默认的 `~/.tmux/plugins/`。用 `run-shell` 是为了让 shell 先展开 `$HOME`，避免 tmux 解析环境变量的差异。
 
-## 首次安装
+## 安装
+
+正常运行 `bash init.sh` 时，脚本会在 dotlink 后自动安装 TPM 和全部声明插件。若只部署配置或需要重新安装，在 tmux 中按 `Prefix + I`：
 
 ```bash
-# 1. 确保 tmux 已启动
 tmux
-
-# 2. Prefix + I
+# Prefix + I
 ```
 
-`Prefix` 默认是 `Ctrl+B`。`Prefix + I`（大写 i）让 TPM 克隆所有 `@plugin` 声明的仓库。
-
-状态栏会显示安装进度，完成后提示 `TMUX environment reloaded`。
+`Prefix` 默认是 `Ctrl+B`。TPM 会克隆所有 `@plugin` 声明的仓库；状态栏会显示进度，完成后提示 `TMUX environment reloaded`。
 
 ## 本仓库的相关配置
 
@@ -119,18 +117,16 @@ run-shell 'tmux set-environment -g TMUX_PLUGIN_MANAGER_PATH "$HOME/.config/tmux/
 
 Plugins are installed in `~/.config/tmux/plugins/`, not the default `~/.tmux/plugins/`. Using `run-shell` lets the shell expand `$HOME` first, avoiding differences in how tmux parses environment variables.
 
-## First-time installation
+## Installation
+
+A normal `bash init.sh` run installs TPM and all declared plugins after dotlink. If you only deployed the configuration or need to retry, press `Prefix + I` inside tmux:
 
 ```bash
-# 1. 确保 tmux 已启动
 tmux
-
-# 2. Prefix + I
+# Prefix + I
 ```
 
-`Prefix` defaults to `Ctrl+B`. `Prefix + I` (capital i) makes TPM clone all repositories declared with `@plugin`.
-
-The status bar shows the installation progress, and when finished it prints `TMUX environment reloaded`.
+`Prefix` defaults to `Ctrl+B`. TPM clones every repository declared with `@plugin`. The status bar shows progress and then prints `TMUX environment reloaded`.
 
 ## Related configuration in this repository
 
@@ -211,18 +207,16 @@ run-shell 'tmux set-environment -g TMUX_PLUGIN_MANAGER_PATH "$HOME/.config/tmux/
 
 プラグインは `~/.config/tmux/plugins/` にインストールされ、デフォルトの `~/.tmux/plugins/` ではありません。`run-shell` を使うのは、シェルに先に `$HOME` を展開させ、tmux が環境変数を解釈する差異を避けるためです。
 
-## 初回インストール
+## インストール
+
+通常の `bash init.sh` 実行では、dotlink の後に TPM と宣言済みプラグインを自動インストールします。設定だけを配置した場合や再試行するときは、tmux 内で `Prefix + I` を押します。
 
 ```bash
-# 1. 确保 tmux 已启动
 tmux
-
-# 2. Prefix + I
+# Prefix + I
 ```
 
-`Prefix` のデフォルトは `Ctrl+B` です。`Prefix + I`（大文字の i）で TPM が `@plugin` で宣言されたすべてのリポジトリをクローンします。
-
-ステータスバーにインストールの進行状況が表示され、完了すると `TMUX environment reloaded` と出ます。
+`Prefix` のデフォルトは `Ctrl+B` です。TPM が `@plugin` で宣言された全リポジトリをクローンします。ステータスバーに進行状況が表示され、完了すると `TMUX environment reloaded` と出ます。
 
 ## 本リポジトリの関連設定
 

@@ -21,7 +21,7 @@ docs/site/
 ```
 
 每章一个目录，目录里每个 `.md` 对应一篇文档。章节顺序与文档清单写在 `build.py`
-的 `SECTIONS` 里；站点共 130 篇文档、139 个生成页面。
+的 `SECTIONS` 里；站点共 125 篇文档、136 个生成 HTML 页面（含章节索引、首页和改动页）。
 
 ## 页面外壳
 
@@ -177,8 +177,7 @@ docs/site/
 ```
 
 One directory per chapter; each `.md` becomes a document. Section order and document
-lists live in `SECTIONS` in `build.py`. The site currently builds 130 documents into
-139 pages.
+lists live in `SECTIONS` in `build.py`. The site currently builds 125 documents into 136 HTML pages, including section indexes, home, and recent changes.
 
 ## Page shell
 
@@ -341,7 +340,7 @@ docs/site/
 ```
 
 章ごとにディレクトリがあり、各 `.md` が 1 ページになります。章の順序と文書一覧は
-`build.py` の `SECTIONS` にあります。現在 130 文書、139 ページを生成します。
+`build.py` の `SECTIONS` にあります。現在 125 文書、章の索引・ホーム・変更履歴を含む 136 個の HTML ページを生成します。
 
 ## ページシェル
 

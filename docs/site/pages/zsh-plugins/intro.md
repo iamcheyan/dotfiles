@@ -19,7 +19,7 @@
 | main 阶段 | zsh-syntax-highlighting | **必须最后**，否则 hook 被覆盖 |
 | 任意 | Zinit 本体 | 一切的前提 |
 | 任意 | fzf 补全/键绑定 snippet | 上游脚本，非插件 |
-| 运行时 | Pet hook | 工具装了才接入 |
+| 运行时 | Pet / pay-respects hook | 对应命令可用时才接入；`Ctrl+X Ctrl+R` 搜 Pet，`F` 调用 pay-respects |
 
 ## 为什么顺序不能乱
 
@@ -45,7 +45,7 @@
 | Git 交互命令 | [forgit](forgit.html) |
 | 语法高亮失效 | [zsh-syntax-highlighting](syntax-highlighting.html) |
 | `Ctrl+T` / `Ctrl+R` | [fzf 补全与键绑定](fzf-snippets.html) |
-| `f`、`Ctrl+X Ctrl+R` 从哪来 | [Pet shell 集成](../shell/plugins.html) |
+| `f`、`Ctrl+X Ctrl+R`、`F` 从哪来 | [Pet 与 pay-respects shell 集成](../shell/plugins.html) |
 
 ## 加一个插件的流程
 
@@ -65,7 +65,7 @@ TERM=xterm-256color zsh -lic 'source ~/dotfiles/zshrc >/dev/null 2>&1; true'
 
 ## 一条设计原则
 
-所有可选集成都遵循「先探测，再加载」。Pet 的接入方式见 shell 集成章节。
+所有可选集成都遵循「先探测，再加载」。Pet 和 pay-respects 的接入方式见 shell 集成章节。
 
 <!-- lang:en -->
 
@@ -90,7 +90,7 @@ TERM=xterm-256color zsh -lic 'source ~/dotfiles/zshrc >/dev/null 2>&1; true'
 | main stage | zsh-syntax-highlighting | **Must be last**, otherwise hooks get overwritten |
 | Any | Zinit itself | The prerequisite for everything |
 | Any | fzf completion/keybinding snippet | Upstream script, not a plugin |
-| Runtime | Pet hook | Wired in only when the tool is installed |
+| Runtime | Pet / pay-respects hooks | Loaded only when each command is available; Pet uses `Ctrl+X Ctrl+R`, pay-respects uses `F` |
 
 ## Why the Order Cannot Change
 
@@ -116,7 +116,7 @@ If any of these is violated, the symptoms are subtle: no error is raised, featur
 | Interactive Git commands | [forgit](forgit.html) |
 | Syntax highlighting broken | [zsh-syntax-highlighting](syntax-highlighting.html) |
 | `Ctrl+T` / `Ctrl+R` | [fzf completion and keybindings](fzf-snippets.html) |
-| Where `f`, `Ctrl+X Ctrl+R` come from | [Pet shell integration](../shell/plugins.html) |
+| Where `f`, `Ctrl+X Ctrl+R`, and `F` come from | [Pet and pay-respects shell integration](../shell/plugins.html) |
 
 ## How to Add a Plugin
 
@@ -136,7 +136,7 @@ TERM=xterm-256color zsh -lic 'source ~/dotfiles/zshrc >/dev/null 2>&1; true'
 
 ## One Design Principle
 
-All optional integrations follow "probe first, then load." Pet's implementation is documented under shell integration.
+All optional integrations follow "probe first, then load." Pet and pay-respects are documented under shell integration.
 
 <!-- lang:ja -->
 
@@ -161,7 +161,7 @@ All optional integrations follow "probe first, then load." Pet's implementation 
 | main 段階 | zsh-syntax-highlighting | **必ず最後**。そうでないと hook が上書きされる |
 | 任意 | Zinit 本体 | すべての前提 |
 | 任意 | fzf 補完/キーバインド snippet | 上流スクリプトでありプラグインではない |
-| 実行時 | Pet hook | ツールが入っていれば接続 |
+| 実行時 | Pet / pay-respects hook | 各コマンドが使える場合のみ有効。Pet は `Ctrl+X Ctrl+R`、pay-respects は `F` |
 
 ## なぜ順序を変えてはいけないのか
 
@@ -187,7 +187,7 @@ All optional integrations follow "probe first, then load." Pet's implementation 
 | Git の対話コマンド | [forgit](forgit.html) |
 | シンタックスハイライトが効かない | [zsh-syntax-highlighting](syntax-highlighting.html) |
 | `Ctrl+T` / `Ctrl+R` | [fzf 補完とキーバインド](fzf-snippets.html) |
-| `f`、`Ctrl+X Ctrl+R` の由来 | [Pet の shell 統合](../shell/plugins.html) |
+| `f`、`Ctrl+X Ctrl+R`、`F` の由来 | [Pet と pay-respects の shell 統合](../shell/plugins.html) |
 
 ## プラグイン追加の手順
 
@@ -207,4 +207,4 @@ TERM=xterm-256color zsh -lic 'source ~/dotfiles/zshrc >/dev/null 2>&1; true'
 
 ## 一つの設計原則
 
-オプションの統合はすべて「先に検出してから読み込む」方式です。Pet の実装は shell 統合の項を参照してください。
+オプションの統合はすべて「先に検出してから読み込む」方式です。Pet と pay-respects の実装は shell 統合の項を参照してください。

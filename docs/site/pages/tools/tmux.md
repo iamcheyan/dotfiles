@@ -155,7 +155,7 @@ set -g @plugin 'rickstaa/tmux-notify'
 | extrakto | fzf 模糊提取当前屏幕词条并插入或复制（`Prefix + Tab`） |
 | tmux-notify | 后台分屏命令完成提醒（`Prefix + N`） |
 
-**安装插件**：`Prefix + I`。**更新**：`Prefix + U`。
+`init.sh` 会自动安装 TPM 和声明插件。手动安装或补装：`Prefix + I`；更新：`Prefix + U`。
 
 插件路径：
 
@@ -200,7 +200,7 @@ tmux capture-pane -p > scrollback.txt       # 导出当前 pane 内容
 
 **颜色不对**：三层检查——`echo $TERM`、`tmux show -g default-terminal`、`tmux show -g terminal-features`。
 
-**插件没装**：`Prefix + I` 安装。检查 `~/.config/tmux/plugins/` 是否有目录。
+**插件没装**：运行 `bash scripts/install/install_tmux_plugins.sh` 或在 tmux 中按 `Prefix + I`，再检查 `~/.config/tmux/plugins/`。
 
 **`Ctrl+h/j/k/l` 在 Neovim 里不切换 pane**：vim-tmux-navigator 需要 Neovim 侧也有对应插件。Neovim 配置里已包含。
 
@@ -214,7 +214,11 @@ tmux capture-pane -p > scrollback.txt       # 导出当前 pane 内容
 
 `dotlink` 除主配置外，还部署 `restore.conf`、`restore-hooks.conf` 和 `scripts/`。这些文件提供 15 分钟保存、无 attached client 时的全会话保存、退出时的空快照保护、创建会话时的有效快照恢复和可选 Agent 继续会话处理。插件由 `init.sh` 自动安装；使用公开仓库即可获得完整配置。已有插件和快照不会随配置迁移删除。
 
-`private.conf`、`private-after.conf` 只是可选覆盖，不再承载必须由 chezmoi 安装的功能。完整文件说明见仓库 [config/tmux/README.md](https://github.com/iamcheyan/dotfiles/blob/main/config/tmux/README.md)。
+`private.conf`、`private-after.conf` 只是可选覆盖，不再承载必须由 chezmoi 安装的功能。
+
+`init.sh` 在部署配置后自动安装 TPM 和全部声明插件。缺少 tmux 或 Git 时会跳过；需要单独重试时运行 `bash scripts/install/install_tmux_plugins.sh`。
+
+运行 `tt` 会在当前目录启动隔离的临时 tmux 服务器，使用独立 socket 和临时快照目录。分离最后一个客户端或关闭最后一个窗格后，临时服务器自动销毁，不会读写普通会话快照。完整配置说明见 [config/tmux/README.md](https://github.com/iamcheyan/dotfiles/blob/main/config/tmux/README.md)。
 
 <!-- lang:en -->
 > Summary: tmux is a terminal multiplexer; this repository's configuration handles true color, session restoration, pane navigation, and plugins.
@@ -315,7 +319,7 @@ Reason: Kitty's CSI-u protocol encodes `Ctrl+J` as `ESC [ 106 ; 5 u`. If the rem
 | extrakto | Fuzzy-extract words/paths/URLs from the pane with fzf (`Prefix + Tab`) |
 | tmux-notify | Alert when a background pane command finishes (`Prefix + N`) |
 
-**Install plugins**: `Prefix + I`. **Update**: `Prefix + U`.
+`init.sh` installs TPM and declared plugins automatically. Use `Prefix + I` for a manual install or retry; use `Prefix + U` to update.
 
 ## Session restoration
 
@@ -331,7 +335,7 @@ The file is silently skipped if it does not exist. The public configuration cont
 
 **Colors look wrong**: Check three layers—`echo $TERM`, `tmux show -g default-terminal`, and `tmux show -g terminal-features`.
 
-**Plugins are missing**: Install with `Prefix + I`. Check for directories in `~/.config/tmux/plugins/`.
+**Plugins are missing**: Run `bash scripts/install/install_tmux_plugins.sh` or press `Prefix + I` inside tmux, then check `~/.config/tmux/plugins/`.
 
 **`Ctrl+h/j/k/l` does not switch panes in Neovim**: vim-tmux-navigator also needs the corresponding Neovim plugin. It is included in the Neovim configuration.
 
@@ -340,6 +344,10 @@ The file is silently skipped if it does not exist. The public configuration cont
 **`Prefix + X` does nothing**: A plugin may conflict. Check the actual binding with `tmux list-keys | grep -w X`.
 
 **Chinese text has incorrect display width**: `tmux-256color` requires correctly compiled terminfo. Check whether `infocmp tmux-256color` works.
+
+## Disposable workspace
+
+Run `tt` from the current directory to launch an isolated temporary tmux server. It uses its own socket and snapshot directory; detaching the last client or closing the final pane destroys the temporary server without reading or overwriting ordinary session snapshots. See [config/tmux/README.md](https://github.com/iamcheyan/dotfiles/blob/main/config/tmux/README.md) for details.
 
 ```bash
 # Debian / Ubuntu
@@ -523,7 +531,7 @@ copy mode では `hjkl` で移動し、`v` で選択し、`y` でコピーしま
 | extrakto | fzf で画面内の単語・パス・URL を抽出（`Prefix + Tab`） |
 | tmux-notify | バックグラウンド pane のコマンド完了通知（`Prefix + N`） |
 
-**プラグインのインストール**：`Prefix + I`。**更新**：`Prefix + U`。
+`init.sh` は TPM と宣言済みプラグインを自動インストールします。手動導入や再試行は `Prefix + I`、更新は `Prefix + U` です。
 
 ## セッション復元
 
@@ -539,7 +547,7 @@ copy mode では `hjkl` で移動し、`v` で選択し、`y` でコピーしま
 
 **色が正しくありません**：3段階で確認します—`echo $TERM`、`tmux show -g default-terminal`、`tmux show -g terminal-features`。
 
-**プラグインがありません**：`Prefix + I` でインストールします。`~/.config/tmux/plugins/` にディレクトリがあるか確認します。
+**プラグインがありません**：`bash scripts/install/install_tmux_plugins.sh` を実行するか、tmux 内で `Prefix + I` を押し、`~/.config/tmux/plugins/` を確認します。
 
 **Neovim 内で `Ctrl+h/j/k/l` による pane 移動ができません**：vim-tmux-navigator には Neovim 側の対応プラグインも必要です。Neovim 設定には含まれています。
 
@@ -548,6 +556,10 @@ copy mode では `hjkl` で移動し、`v` で選択し、`y` でコピーしま
 **`Prefix + X` が反応しません**：プラグインと競合している可能性があります。`tmux list-keys | grep -w X` で実際の割り当てを確認します。
 
 **中国語の表示幅が乱れます**：`tmux-256color` には正しくコンパイルされた terminfo が必要です。`infocmp tmux-256color` が使えるか確認します。
+
+## 使い捨てワークスペース
+
+現在のディレクトリで `tt` を実行すると、独立した一時 tmux サーバーが起動します。専用 socket と一時スナップショット用ディレクトリを使い、最後のクライアントを detach するか最後の pane を閉じると破棄されます。通常のセッション用スナップショットには触れません。詳しくは [config/tmux/README.md](https://github.com/iamcheyan/dotfiles/blob/main/config/tmux/README.md)を参照してください。
 
 ```bash
 # Debian / Ubuntu
@@ -631,11 +643,3 @@ tmux list-windows -a                        # 所有窗口
 tmux show -g default-terminal               # 查选项
 tmux capture-pane -p > scrollback.txt       # 导出当前 pane 内容
 ```
-
-## TPM 自动初始化 / Automatic setup / 自動セットアップ
-
-`init.sh` 在 dotlink 后自动安装 TPM、安装并更新所有声明插件，无需首次手动按 `Prefix + I`。单独重试：`bash scripts/install/install_tmux_plugins.sh`。缺少 tmux/git 时提示并跳过；已有目录保留。
-
-After dotlink, initialization installs TPM and installs/updates declared plugins automatically, including minimal mode. Missing tmux/git skips setup. Existing directories are preserved.
-
-初期化は dotlink の後に TPM と宣言済みプラグインをインストール・更新します。minimal モードにも対応し、tmux/git がない場合はスキップします。既存ディレクトリを保持します。

@@ -66,11 +66,11 @@ style = "bold #50fa7b"
 
 ```toml
 [git_branch]
-symbol = " "
+symbol = ""
 style = "bold #55ffff"
 ```
 
-`symbol` 是 Nerd Font 的分支图标。
+分支图标已关闭，提示符只显示分支名称。
 
 ### git_status
 
@@ -101,28 +101,28 @@ stashed = "[*${count}](bold #7aa2f7)"
 
 ```toml
 [python]
-symbol = " "
+symbol = ""
 format = '[$symbol(${version} )(\($virtualenv\) )](bold #ffff55)'
 detect_files = ["requirements.txt", "pyproject.toml", "setup.py", ".python-version", "Pipfile"]
 detect_folders = [".venv", "venv"]
 
 [nodejs]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #50fa7b"
 
 [rust]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #ff5555"
 
 [golang]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #55ffff"
 
 [java]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #7aa2f7"
 ```
@@ -133,35 +133,35 @@ Python 的 `format` 里 `\($virtualenv\)` 会在激活虚拟环境时显示环�
 
 ```toml
 [docker_context]
-symbol = " "
+symbol = ""
 format = "[$symbol$context]($style) "
 style = "bold #7aa2f7"
 
 [kubernetes]
-symbol = "󱃾 "
+symbol = ""
 format = '[$symbol$context( \($namespace\))]($style) '
 style = "bold #55ffff"
 disabled = false
 
 [aws]
-symbol = " "
-format = '[$symbol($profile )(\\($region\\) )]($style)'
+symbol = ""
+format = '[$symbol($profile )]($style)'
 style = "bold #ffff55"
 disabled = false
 
 [terraform]
-symbol = "󱁢 "
+symbol = ""
 format = "[$symbol$workspace]($style) "
 style = "bold #bd93f9"
 ```
 
-四个都显式 `disabled = false`，只要检测到对应配置就显示。不用这些工具时可以改成 `true` 减少提示符宽度。
+四个模块都处于启用状态；Kubernetes 和 AWS 显式设置了 `disabled = false`，Docker 和 Terraform 使用默认启用值。检测到相应配置时才显示。不用某个工具时可设置 `disabled = true` 减少提示符宽度。
 
 ### package 和 time
 
 ```toml
 [package]
-symbol = "󰏗 "
+symbol = ""
 format = "[$symbol$version]($style) "
 style = "bold #ffb86c"
 
@@ -179,7 +179,7 @@ style = "#ffffff"
 ```toml
 [status]
 disabled = false
-symbol = " "
+symbol = ""
 style = "bold #ff5555"
 
 [cmd_duration]
@@ -187,7 +187,7 @@ min_time = 2_000
 format = "[$duration](bold #ffff55) "
 
 [jobs]
-symbol = "󰒋 "
+symbol = ""
 style = "bold #7aa2f7"
 ```
 
@@ -201,12 +201,12 @@ style = "bold #7aa2f7"
 
 ```toml
 [character]
-success_symbol = "[](bold #50fa7b)"
-error_symbol = "[](bold #ff5555)"
-vimcmd_symbol = "[](bold #ffff55)"
+success_symbol = "[❯](bold #50fa7b)"
+error_symbol = "[❯](bold #ff5555)"
+vimcmd_symbol = "[❮](bold #ffff55)"
 ```
 
-`vimcmd_symbol` 在 vi 模式下的命令行模式显示黄色 ``。
+`vimcmd_symbol` 在 vi 模式下的命令行模式显示黄色 `❮`。
 
 ## 调优建议
 
@@ -238,7 +238,7 @@ starship module directory # 单独渲染
 
 ## 排错
 
-**图标是方框**：字体不是 Nerd Font。
+**箭头或字符显示为方框**：终端字体可能缺少对应的 Unicode 字符。模块图标已关闭；提示符字符使用 `❯` / `❮`。
 
 **提示符不显示 Python 版本**：`starship explain` 看原因，通常是没有触发文件。
 
@@ -317,11 +317,11 @@ Together, if `~/projects/very/deep/nested/path/src/lib` is in a repository whose
 
 ```toml
 [git_branch]
-symbol = " "
+symbol = ""
 style = "bold #55ffff"
 ```
 
-`symbol` is the Nerd Font branch icon.
+The branch icon is disabled; the prompt shows the branch name only.
 
 ### git_status
 
@@ -352,28 +352,28 @@ stashed = "[*${count}](bold #7aa2f7)"
 
 ```toml
 [python]
-symbol = " "
+symbol = ""
 format = '[$symbol(${version} )(\($virtualenv\) )](bold #ffff55)'
 detect_files = ["requirements.txt", "pyproject.toml", "setup.py", ".python-version", "Pipfile"]
 detect_folders = [".venv", "venv"]
 
 [nodejs]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #50fa7b"
 
 [rust]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #ff5555"
 
 [golang]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #55ffff"
 
 [java]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #7aa2f7"
 ```
@@ -384,35 +384,35 @@ In Python's `format`, `\($virtualenv\)` displays the environment name when a vir
 
 ```toml
 [docker_context]
-symbol = " "
+symbol = ""
 format = "[$symbol$context]($style) "
 style = "bold #7aa2f7"
 
 [kubernetes]
-symbol = "󱃾 "
+symbol = ""
 format = '[$symbol$context( \($namespace\))]($style) '
 style = "bold #55ffff"
 disabled = false
 
 [aws]
-symbol = " "
-format = '[$symbol($profile )(\\($region\\) )]($style)'
+symbol = ""
+format = '[$symbol($profile )]($style)'
 style = "bold #ffff55"
 disabled = false
 
 [terraform]
-symbol = "󱁢 "
+symbol = ""
 format = "[$symbol$workspace]($style) "
 style = "bold #bd93f9"
 ```
 
-All four explicitly set `disabled = false`, so they appear when their corresponding configuration is detected. Set this to `true` for tools you do not use to reduce prompt width.
+All four modules are enabled; Kubernetes and AWS explicitly set `disabled = false`, while Docker and Terraform use the default enabled state. Each appears when its configuration is detected. Set `disabled = true` for tools you do not use to reduce prompt width.
 
 ### package and time
 
 ```toml
 [package]
-symbol = "󰏗 "
+symbol = ""
 format = "[$symbol$version]($style) "
 style = "bold #ffb86c"
 
@@ -430,7 +430,7 @@ style = "#ffffff"
 ```toml
 [status]
 disabled = false
-symbol = " "
+symbol = ""
 style = "bold #ff5555"
 
 [cmd_duration]
@@ -438,7 +438,7 @@ min_time = 2_000
 format = "[$duration](bold #ffff55) "
 
 [jobs]
-symbol = "󰒋 "
+symbol = ""
 style = "bold #7aa2f7"
 ```
 
@@ -452,12 +452,12 @@ style = "bold #7aa2f7"
 
 ```toml
 [character]
-success_symbol = "[](bold #50fa7b)"
-error_symbol = "[](bold #ff5555)"
-vimcmd_symbol = "[](bold #ffff55)"
+success_symbol = "[❯](bold #50fa7b)"
+error_symbol = "[❯](bold #ff5555)"
+vimcmd_symbol = "[❮](bold #ffff55)"
 ```
 
-`vimcmd_symbol` displays a yellow `` for command-line mode in vi mode.
+`vimcmd_symbol` displays a yellow `❮` for command-line mode in vi mode.
 
 ## Tuning Tips
 
@@ -489,7 +489,7 @@ starship module directory # 单独渲染
 
 ## Troubleshooting
 
-**Icons appear as boxes**: The font is not a Nerd Font.
+**Arrows or characters appear as boxes**: The terminal font may lack the Unicode glyph. Module icons are disabled; the prompt uses `❯` and `❮`.
 
 **Python version does not appear in the prompt**: Check the reason with `starship explain`; usually no detection file triggered the module.
 
@@ -568,11 +568,11 @@ style = "bold #50fa7b"
 
 ```toml
 [git_branch]
-symbol = " "
+symbol = ""
 style = "bold #55ffff"
 ```
 
-`symbol` は Nerd Font のブランチアイコンです。
+ブランチアイコンは無効で、ブランチ名だけを表示します。
 
 ### git_status
 
@@ -603,28 +603,28 @@ stashed = "[*${count}](bold #7aa2f7)"
 
 ```toml
 [python]
-symbol = " "
+symbol = ""
 format = '[$symbol(${version} )(\($virtualenv\) )](bold #ffff55)'
 detect_files = ["requirements.txt", "pyproject.toml", "setup.py", ".python-version", "Pipfile"]
 detect_folders = [".venv", "venv"]
 
 [nodejs]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #50fa7b"
 
 [rust]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #ff5555"
 
 [golang]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #55ffff"
 
 [java]
-symbol = " "
+symbol = ""
 format = "[$symbol($version )]($style)"
 style = "bold #7aa2f7"
 ```
@@ -635,35 +635,35 @@ Python の `format` にある `\($virtualenv\)` は、仮想環境が有効な�
 
 ```toml
 [docker_context]
-symbol = " "
+symbol = ""
 format = "[$symbol$context]($style) "
 style = "bold #7aa2f7"
 
 [kubernetes]
-symbol = "󱃾 "
+symbol = ""
 format = '[$symbol$context( \($namespace\))]($style) '
 style = "bold #55ffff"
 disabled = false
 
 [aws]
-symbol = " "
-format = '[$symbol($profile )(\\($region\\) )]($style)'
+symbol = ""
+format = '[$symbol($profile )]($style)'
 style = "bold #ffff55"
 disabled = false
 
 [terraform]
-symbol = "󱁢 "
+symbol = ""
 format = "[$symbol$workspace]($style) "
 style = "bold #bd93f9"
 ```
 
-4 つとも `disabled = false` を明示しているため、対応する設定が検出されると表示します。使わないツールは `true` にすると、プロンプトの幅を抑えられます。
+4 つのモジュールはすべて有効です。Kubernetes と AWS は `disabled = false` を明示し、Docker と Terraform は既定で有効です。対応する設定が検出されると表示されます。使わないツールは `disabled = true` にすると、プロンプトの幅を抑えられます。
 
 ### package と time
 
 ```toml
 [package]
-symbol = "󰏗 "
+symbol = ""
 format = "[$symbol$version]($style) "
 style = "bold #ffb86c"
 
@@ -681,7 +681,7 @@ style = "#ffffff"
 ```toml
 [status]
 disabled = false
-symbol = " "
+symbol = ""
 style = "bold #ff5555"
 
 [cmd_duration]
@@ -689,7 +689,7 @@ min_time = 2_000
 format = "[$duration](bold #ffff55) "
 
 [jobs]
-symbol = "󰒋 "
+symbol = ""
 style = "bold #7aa2f7"
 ```
 
@@ -703,12 +703,12 @@ style = "bold #7aa2f7"
 
 ```toml
 [character]
-success_symbol = "[](bold #50fa7b)"
-error_symbol = "[](bold #ff5555)"
-vimcmd_symbol = "[](bold #ffff55)"
+success_symbol = "[❯](bold #50fa7b)"
+error_symbol = "[❯](bold #ff5555)"
+vimcmd_symbol = "[❮](bold #ffff55)"
 ```
 
-vi モードのコマンドラインモードでは、`vimcmd_symbol` が黄色の `` を表示します。
+vi モードのコマンドラインモードでは、`vimcmd_symbol` が黄色の `❮` を表示します。
 
 ## 調整のヒント
 
@@ -740,7 +740,7 @@ starship module directory # 单独渲染
 
 ## トラブルシューティング
 
-**アイコンが四角で表示されます**：フォントが Nerd Font ではありません。
+**矢印や文字が四角で表示されます**：端末フォントに該当する Unicode 字形がない可能性があります。モジュールアイコンは無効で、プロンプト文字には `❯` と `❮` を使います。
 
 **プロンプトに Python のバージョンが表示されません**：`starship explain` で理由を確認してください。多くの場合、検出対象のファイルがありません。
 
