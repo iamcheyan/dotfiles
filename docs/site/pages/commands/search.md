@@ -1,4 +1,4 @@
-> 摘要：find、fd、locate、which 等查找命令，以及本机 fzf 交互式筛选的工作方式。
+> 摘要：find、fd、locate、which 等查找命令，以及公开配置中的 fzf 交互式筛选方式。
 
 # 查找
 
@@ -13,7 +13,7 @@ find . -type f -name '*.tmp'        # 只找文件（-type d 只找目录）
 find . -mtime -7                    # 最近 7 天修改过的
 find . -size +100M                  # 大于 100M
 find . -empty                       # 空文件/空目录
-find . -user tetsuya                # 按所有者
+find . -user "$USER"                # 按所有者
 find . -name '*.py' -exec grep -l 'TODO' {} +   # 对结果执行命令
 find . -name '*.bak' -delete        # 找到即删（先 -print 干跑一遍！）
 ```
@@ -28,7 +28,7 @@ find ~/development -maxdepth 2 -name '*.md' -not -path '*/node_modules/*'
 
 ## fd
 
-本机用 **fd** 替代 `find`，更快、语法更简单、默认尊重 `.gitignore`：
+公开 aliases 保留 `find` 接口，并在可用时使用 `fd` 加速；需要绕过包装器时使用 `native-find`：
 
 ```bash
 fd pattern                 # 递归搜文件名含 pattern 的
@@ -75,7 +75,7 @@ command -v ls         # POSIX 写法，脚本里用这个判断存在性
 
 ## fzf 交互式筛选
 
-**fzf** 不是查找器，是通用筛选器：任何列表（文件、历史、进程、Git 分支）都能变成交互式搜索。本机的核心入口：
+**fzf** 不是查找器，是通用筛选器：任何列表（文件、历史、进程、Git 分支）都能变成交互式搜索。公开配置的核心入口：
 
 | 快捷键 | 作用 |
 |---|---|
@@ -138,7 +138,7 @@ find . -type f -name '*.tmp'        # 只找文件（-type d 只找目录）
 find . -mtime -7                    # 最近 7 天修改过的
 find . -size +100M                  # 大于 100M
 find . -empty                       # 空文件/空目录
-find . -user tetsuya                # 按所有者
+find . -user "$USER"                # 按所有者
 find . -name '*.py' -exec grep -l 'TODO' {} +   # 对结果执行命令
 find . -name '*.bak' -delete        # 找到即删（先 -print 干跑一遍！）
 ```
@@ -153,7 +153,7 @@ find ~/development -maxdepth 2 -name '*.md' -not -path '*/node_modules/*'
 
 ## fd
 
-This machine uses **fd** instead of `find` — faster, simpler syntax, and it respects `.gitignore` by default:
+The public aliases preserve the `find` interface and can accelerate it with **fd** when available; use `native-find` to bypass the wrapper:
 
 ```bash
 fd pattern                 # 递归搜文件名含 pattern 的
@@ -248,7 +248,7 @@ fd -t f --changed-before 30d ~/Downloads -x echo
 
 <!-- lang:ja -->
 
-> 要約：find、fd、locate、which などの検索コマンドと、本機の fzf 対話型フィルタリングの仕組み。
+> 要約：find、fd、locate、which などの検索コマンドと、公開設定での fzf 対話型フィルタリングの仕組み。
 
 # 検索
 
@@ -263,7 +263,7 @@ find . -type f -name '*.tmp'        # 只找文件（-type d 只找目录）
 find . -mtime -7                    # 最近 7 天修改过的
 find . -size +100M                  # 大于 100M
 find . -empty                       # 空文件/空目录
-find . -user tetsuya                # 按所有者
+find . -user "$USER"                # 按所有者
 find . -name '*.py' -exec grep -l 'TODO' {} +   # 对结果执行命令
 find . -name '*.bak' -delete        # 找到即删（先 -print 干跑一遍！）
 ```
@@ -278,7 +278,7 @@ find ~/development -maxdepth 2 -name '*.md' -not -path '*/node_modules/*'
 
 ## fd
 
-本機では `find` の代わりに **fd** を使います。より速く、構文がシンプルで、デフォルトで `.gitignore` を尊重します：
+公開 aliases は `find` のインターフェースを保ち、利用できれば `fd` で高速化します。ラッパーを避ける場合は `native-find` を使います：
 
 ```bash
 fd pattern                 # 递归搜文件名含 pattern 的
@@ -325,7 +325,7 @@ Zsh では `type` が特に有用で、`l` がエイリアスか、`f` が関数
 
 ## fzf 対話型フィルタリング
 
-**fzf** は検索ツールではなく万能フィルタです：どんなリスト（ファイル、履歴、プロセス、Git ブランチ）も対話型検索に変えられます。本機の主な入口：
+**fzf** は検索ツールではなく万能フィルタです：どんなリスト（ファイル、履歴、プロセス、Git ブランチ）も対話型検索に変えられます。公開設定の主な入口：
 
 | 快捷键 | 作用 |
 |---|---|

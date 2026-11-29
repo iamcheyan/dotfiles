@@ -13,7 +13,7 @@ tar -xzf 归档.tar.gz -C 目标/   # 解压到指定目录
 tar -tzf 归档.tar.gz           # 只看内容清单，不解压（先看再解！）
 ```
 
-`--zstd` 是本机推荐（速度快、压缩比好）：
+`--zstd` 是常用选择（速度快、压缩比好）：
 
 ```bash
 tar --zstd -cf a.tar.zst dir/
@@ -40,7 +40,7 @@ tar -tzf a.tar.gz | head -20   # 解压前必做：看清单，防路径遍历�
 | gzip | `gzip file` | `gunzip file.gz` | 快，兼容性最好，只压单文件 |
 | bzip2 | `bzip2 file` | `bunzip2 file.bz2` | 比 gzip 强，慢 |
 | xz | `xz file` | `unxz file.xz` | 压缩比最好，最慢 |
-| zstd | `zstd file` | `unzstd file.zst` | 又快又好，本机首选 |
+| zstd | `zstd file` | `unzstd file.zst` | 又快又好，常用选择 |
 | zip | `zip -r a.zip dir/` | `unzip a.zip` | 跨平台（Windows 兼容） |
 | 7z | `7z a a.7z dir/` | `7z x a.7z` | 压缩比高，Windows 上也常见 |
 
@@ -76,7 +76,7 @@ unzip -P 密码 a.zip             # 带密码（密码会进 shell history，慎
 7z t a.7z             # 测试完整性
 ```
 
-`7z x` 号称万能解压，格式支持最全。本机解压来路不明的压缩包：先 `7z l` 看清单，再 `7z x` 到临时目录。
+`7z x` 号称万能解压，格式支持最全。解压来路不明的压缩包：先 `7z l` 看清单，再 `7z x` 到临时目录。
 
 ## 本站的解压脚本
 
@@ -127,7 +127,7 @@ tar -xzf 归档.tar.gz -C 目标/   # 解压到指定目录
 tar -tzf 归档.tar.gz           # 只看内容清单，不解压（先看再解！）
 ```
 
-`--zstd` is the recommended choice on this machine (fast, good compression ratio):
+`--zstd` is the recommended choice in this setup (fast, good compression ratio):
 
 ```bash
 tar --zstd -cf a.tar.zst dir/
@@ -154,7 +154,7 @@ tar -tzf a.tar.gz | head -20   # 解压前必做：看清单，防路径遍历�
 | gzip | `gzip file` | `gunzip file.gz` | Fast, best compatibility, single files only |
 | bzip2 | `bzip2 file` | `bunzip2 file.bz2` | Better than gzip, slower |
 | xz | `xz file` | `unxz file.xz` | Best compression ratio, slowest |
-| zstd | `zstd file` | `unzstd file.zst` | Fast and good; first choice on this machine |
+| zstd | `zstd file` | `unzstd file.zst` | Fast and good; first choice in this setup |
 | zip | `zip -r a.zip dir/` | `unzip a.zip` | Cross-platform (Windows compatible) |
 | 7z | `7z a a.7z dir/` | `7z x a.7z` | High compression ratio, also common on Windows |
 
@@ -190,7 +190,7 @@ Use zip when transferring files across machines (especially to Windows users); u
 7z t a.7z             # test integrity
 ```
 
-`7z x` is billed as the universal extractor with the broadest format support. On this machine, for archives of unknown origin: run `7z l` to view the listing first, then `7z x` into a temp directory.
+`7z x` is billed as the universal extractor with the broadest format support. On this setup, for archives of unknown origin: run `7z l` to view the listing first, then `7z x` into a temp directory.
 
 ## Extraction scripts on this site
 
@@ -268,7 +268,7 @@ tar -tzf a.tar.gz | head -20   # 解压前必做：看清单，防路径遍历�
 | gzip | `gzip file` | `gunzip file.gz` | 高速、互換性最良、単一ファイルのみ |
 | bzip2 | `bzip2 file` | `bunzip2 file.bz2` | gzip より高圧縮、低速 |
 | xz | `xz file` | `unxz file.xz` | 圧縮率最高、最も遅い |
-| zstd | `zstd file` | `unzstd file.zst` | 高速かつ高圧縮、本機の第一候補 |
+| zstd | `zstd file` | `unzstd file.zst` | 高速かつ高圧縮、この設定の第一候補 |
 | zip | `zip -r a.zip dir/` | `unzip a.zip` | クロスプラットフォーム（Windows 互換） |
 | 7z | `7z a a.7z dir/` | `7z x a.7z` | 圧縮率が高く、Windows でも一般的 |
 

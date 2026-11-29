@@ -40,16 +40,20 @@
 5. [SSH 与 SSHFS](ssh.html)、[归档工具](archives.html) 是日常高频脚本。
 6. [清理与系统脚本](cleanup.html) 涉及破坏性操作，读清楚再用。
 
-## 共同设计原则
+## 执行前确认副作用
 
-所有脚本遵循几条规则：
+`init.sh` 没有预览，`dotlink` 没有 `list` 或 `--dry-run`。先阅读[清理与回滚](cleanup.html)：完整的 init 回滚需要预先创建 VM 检查点，`uninstall.py` 则只处理配置链接和生成物。
+
+## 各脚本的保护措施
+
+保护措施因脚本而异，不能假设所有脚本都可回退：
 
 | 原则 | 体现 |
 |---|---|
 | 探测后执行 | `command -v` 判断依赖，缺失时给提示而非崩溃 |
 | 跨平台 | 区分 Linux/macOS/WSL，架构分 x86_64/aarch64 |
-| 可回退 | 安装失败时保留旧版本，不破坏现有环境 |
-| 不静默覆盖 | 覆盖前备份或提示 |
+| 保留版本 | `nvim-update` 保留旧版本供手动切换 |
+| 链接备份 | dotlink 仅在设置备份目录时尝试备份普通目标 |
 | 校验下载 | Neovim 更新校验 SHA-256 |
 
 例外也有：`init.sh` 的未知参数会被静默跳过，`tools/clear.sh` 直接执行清理不做确认。这两处在各自文档里明确标注。
@@ -106,9 +110,13 @@ Content under `scripts/` and `tools/` falls into two groups:
 5. [SSH and SSHFS](ssh.html) and [archive tools](archives.html) are frequently used day-to-day scripts.
 6. [Cleanup and system scripts](cleanup.html) involve destructive operations; read carefully before using them.
 
-## Shared Design Principles
+## Check side effects first
 
-All scripts follow several rules:
+`init.sh` has no preview, and `dotlink` does not support `list` or `--dry-run`. See [Cleanup and rollback](cleanup.html): full init rollback requires a pre-install VM checkpoint, while `uninstall.py` only handles config links and generated files.
+
+## Safeguards vary by script
+
+Do not assume every script is reversible:
 
 | Principle | How it is applied |
 |---|---|
@@ -167,9 +175,13 @@ For scripts involving `sudo`, `rm -rf`, or `kill`, test in a container or tempor
 5. [SSH と SSHFS](ssh.html)、[アーカイブツール](archives.html) は日常的によく使うスクリプトです。
 6. [クリーンアップとシステムスクリプト](cleanup.html) は破壊的な操作を含むため、使用前によく読んでください。
 
-## 共通の設計原則
+## 実行前に影響を確認する
 
-すべてのスクリプトは、次のルールに従います。
+`init.sh` にプレビューはなく、`dotlink` は `list` や `--dry-run` に対応しません。[クリーンアップとロールバック](cleanup.html)を参照してください。init の完全な巻き戻しには事前の VM チェックポイントが必要で、`uninstall.py` は設定リンクと生成物だけを扱います。
+
+## 保護策はスクリプトによって異なる
+
+すべてのスクリプトで元に戻せるとは限りません。
 
 | 原則 | 実装内容 |
 |---|---|

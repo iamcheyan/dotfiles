@@ -41,7 +41,7 @@ cd ~               # 回家，~ 就是 $HOME
 cd                 # 不带参数也是回家
 ```
 
-本机装了 **zoxide**（`z` 命令），记住你去过的目录，按频率跳转：
+公开配置可使用 **zoxide**（`z` 命令），记住你去过的目录，按频率跳转：
 
 ```bash
 z dotfiles        # 跳到 ~/dotfiles（匹配路径任意一段）
@@ -70,7 +70,7 @@ touch file.txt        # 文件不存在则创建空文件；存在则更新修�
 touch -d '2026-01-01' file   # 把时间戳改成指定时间
 ```
 
-本机常用场景：`.keep` 占位文件、触发文件监视（如让 Vite 重载）、清空文件的另一种思路是 `: > file`。
+常见场景：`.keep` 占位文件、触发文件监视（如让 Vite 重载）、清空文件的另一种思路是 `: > file`。
 
 ## cp
 
@@ -149,7 +149,7 @@ chmod 600 key      # 仅本人可读写（私钥、凭据文件用这个）
 
 ## ls and eza
 
-`ls` lists directory contents. On this machine, when `eza` is detected, three aliases are defined that take over everyday use of `ls`:
+`ls` lists directory contents. On this setup, when `eza` is detected, three aliases are defined that take over everyday use of `ls`:
 
 | Alias | Expands to | Effect |
 |---|---|---|
@@ -186,7 +186,7 @@ cd ~               # 回家，~ 就是 $HOME
 cd                 # 不带参数也是回家
 ```
 
-This machine has **zoxide** installed (the `z` command), which remembers the directories you have visited and jumps by frequency:
+This setup has **zoxide** installed (the `z` command), which remembers the directories you have visited and jumps by frequency:
 
 ```bash
 z dotfiles        # 跳到 ~/dotfiles（匹配路径任意一段）
@@ -215,7 +215,7 @@ touch file.txt        # 文件不存在则创建空文件；存在则更新修�
 touch -d '2026-01-01' file   # 把时间戳改成指定时间
 ```
 
-Common uses on this machine: `.keep` placeholder files, triggering file watchers (e.g. making Vite reload); another way to empty a file is `: > file`.
+Common uses in this setup: `.keep` placeholder files, triggering file watchers (e.g. making Vite reload); another way to empty a file is `: > file`.
 
 ## cp
 
@@ -331,7 +331,7 @@ cd ~               # 回家，~ 就是 $HOME
 cd                 # 不带参数也是回家
 ```
 
-本機には **zoxide**（`z` コマンド）が入っており、訪れたディレクトリを記憶して頻度に応じてジャンプします：
+公開設定では **zoxide**（`z` コマンド）が入っており、訪れたディレクトリを記憶して頻度に応じてジャンプします：
 
 ```bash
 z dotfiles        # 跳到 ~/dotfiles（匹配路径任意一段）
@@ -360,7 +360,7 @@ touch file.txt        # 文件不存在则创建空文件；存在则更新修�
 touch -d '2026-01-01' file   # 把时间戳改成指定时间
 ```
 
-本機でのよくある使い道：`.keep` のプレースホルダファイル、ファイル監視の発火（例：Vite のリロード）。ファイルを空にする別の方法は `: > file` です。
+この設定でのよくある使い道：`.keep` のプレースホルダファイル、ファイル監視の発火（例：Vite のリロード）。ファイルを空にする別の方法は `: > file` です。
 
 ## cp
 
@@ -394,7 +394,7 @@ rm -r dir/          # 递归删目录
 rm -rf dir/         # 强制递归删（没有确认，慎用）
 ```
 
-本機の Zsh の安全習慣：`rm` の前にグロブ展開の結果を `ls` で一度確認します。Zsh は `*.log` が何にもマッチしないと即エラーになります（Bash はリテラルの `*.log` をそのまま `rm` に渡します）。この保護層が多くの事故を防いできました。
+この設定の Zsh の安全習慣：`rm` の前にグロブ展開の結果を `ls` で一度確認します。Zsh は `*.log` が何にもマッチしないと即エラーになります（Bash はリテラルの `*.log` をそのまま `rm` に渡します）。この保護層が多くの事故を防いできました。
 
 **削除したファイルはゴミ箱に入りません。** 誤って消した後の唯一の復旧手段は ext4 の `extundelete`（ただちにそのパーティションへの書き込みを止めること）。日常はバックアップに頼ります：このリポジトリには毎日バックアップする cron があり、`~/development` 配下のリポジトリは Git に頼ります。
 

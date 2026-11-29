@@ -10,7 +10,7 @@ zinit light jeffreytse/zsh-vi-mode
 export ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT
 ```
 
-`lucid` 让插件在加载时不立刻改变按键绑定，避免和后续插件冲突。默认以 Insert 模式启动，这样日常输入不需要先按 Esc。
+`lucid` 只抑制 Zinit 的加载提示。`ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT` 让新命令行从插入模式开始。
 
 | 模式 | 进入 | 能力 |
 |---|---|---|
@@ -104,7 +104,7 @@ zinit light jeffreytse/zsh-vi-mode
 export ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT
 ```
 
-`lucid` keeps the plugin from immediately changing key bindings on load, avoiding conflicts with later plugins. It starts in Insert mode by default, so everyday typing doesn't require pressing Esc first.
+`lucid` only suppresses Zinit's load message. `ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT` starts the command line in insert mode.
 
 | Mode | How to enter | Capabilities |
 |---|---|---|
@@ -198,7 +198,7 @@ zinit light jeffreytse/zsh-vi-mode
 export ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT
 ```
 
-`lucid` により、プラグインはロード直後にキーバインドを変更しなくなり、後続のプラグインとの競合を避けられます。デフォルトでは Insert モードで起動するため、日常の入力で先に Esc を押す必要はありません。
+`lucid` は Zinit の読み込みメッセージを抑えるだけです。`ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT` により、コマンドラインは挿入モードで始まります。
 
 | モード | 移行方法 | 能力 |
 |---|---|---|

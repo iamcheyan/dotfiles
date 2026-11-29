@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 import subprocess
 from html import escape
 from pathlib import Path
@@ -25,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE_ROOT = ROOT / "docs" / "site"
 SOURCE = SITE_ROOT / "pages"
 OUT = ROOT / "build" / "site"
+SITE_REVISION = ""
 
 SITE = {
     "name": "Dotfiles",
@@ -80,7 +80,7 @@ SECTIONS = [
             ("system", "系统信息与日志", "hostnamectl、free、dmesg、journalctl 与服务排查。"),
             ("packages", "软件包管理", "apt、pacman、nixos-rebuild、cargo/npm/pipx 与 Docker。"),
             ("archives", "压缩与归档", "tar/zstd、zip、7z 与解压陌生包的安全习惯。"),
-            ("our-environment", "本机环境实战", "内存纪律、Zsh 差异、tmux OSC 52、gh 环境变量、无头桌面。"),
+            ("our-environment", "终端环境实战", "核对 Shell、配置链接、tmux 和 GitHub CLI。"),
             ("cheatsheet", "速查表", "高频组合、管道模式、危险命令清单与打印卡片。"),
         ],
     ),
@@ -255,7 +255,7 @@ def render_md_langs(blocks: dict[str, str], langs_on_page: list[str]) -> str:
     return "".join(out)
 
 
-def doc_lang_meta(src: Path) -> tuple[dict[str, str], list[str]]:
+def doc_lang_meta(src: Path) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
     """Per-language (title, description) for one markdown source.
 
     Files without markers collapse to a single zh block, so old pages need
@@ -504,12 +504,10 @@ APP_JS = r"""
   function score(entry, query) {
     var title = entry.t.toLowerCase();
     var desc = (entry.d || '').toLowerCase();
-    var body = (entry.x || '').toLowerCase();
     var at = title.indexOf(query);
     if (at === 0) return 1000;
     if (at > 0) return 800 - at;
     if (desc.indexOf(query) >= 0) return 500;
-    if (body.indexOf(query) >= 0) return 200;
     return -1;
   }
 
@@ -645,6 +643,7 @@ def head_block(title: str, description: str, prefix: str) -> str:
 <title>{esc(title)} - dotfiles.iamcheyan.com</title>
 <meta name="description" content="{esc(description)}">
 <meta name="color-scheme" content="light dark">
+<meta name="dotfiles-revision" content="{esc(SITE_REVISION)}">
 <style>
 {css}
 </style>
@@ -771,12 +770,11 @@ def page(section: str, doc: str) -> tuple[dict, str]:
             if lang not in blocks:
                 blocks[lang] = blocks["zh"]
                 lang_meta[lang] = lang_meta["zh"]
-    LANG_TITLES[(section, doc)] = lang_meta
     langs_on_page = [l for l in LANGS if l in blocks]
     title = lang_meta.get("zh", (doc, ""))[0]
     desc = lang_meta.get("zh", ("", ""))[1]
     # strip summary line (摘要/Summary/要約) and H1 from each block
-    summary_re = re.compile(r"^> (摘要|Summary|要約)：?.+\n\n", re.M)
+    summary_re = re.compile(r"^> (摘要|Summary|要約)[:：].+\n\n", re.M)
     for lang in blocks:
         t = summary_re.sub("", blocks[lang], count=1)
         t = re.sub(r"^# .+\n+", "", t, count=1)
@@ -880,9 +878,9 @@ def changes_page() -> str:
   <header class="page-head">
     <p class="eyebrow">HISTORY / GIT LOG</p>
     <h1 class="page-title" id="changes">{lang_span({"zh": "最近改动", "en": "Recent changes", "ja": "最近の変更"}, LANGS)}</h1>
-    <p class="page-lead lb" data-lang="zh">最近 {count} 次提交，直接读取本仓库的 git 历史。每次推送站点文件时，这个列表会随构建一起更新。</p>
-    <p class="page-lead lb" data-lang="en">The latest {count} commits, read straight from this repository's git history. The list updates on every push that touches the site.</p>
-    <p class="page-lead lb" data-lang="ja">直近 {count} 件のコミット。リポジトリの git 履歴から直接読み込み、サイトファイルを含むプッシュのたびに更新されます。</p>
+    <p class="page-lead lb" data-lang="zh">公开 dotfiles 仓库最近 {count} 次提交，不含私有 Chezmoi 历史。此页随 main 分支部署更新。</p>
+    <p class="page-lead lb" data-lang="en">The latest {count} commits from the public dotfiles repository, excluding private Chezmoi history. This page updates with deployments from main.</p>
+    <p class="page-lead lb" data-lang="ja">公開 dotfiles リポジトリの直近 {count} 件のコミットです。非公開の Chezmoi の履歴は含まず、main ブランチのデプロイ時に更新されます。</p>
   </header>
   {listing}
   <p><a class="button" href="index.html">{lang_span({"zh": "返回目录", "en": "Back to the index", "ja": "目次へ戻る"}, LANGS)} &rarr;</a></p>
@@ -925,9 +923,9 @@ def home() -> str:
 </section>'''
         )
     total = sum(len(s[3]) for s in SECTIONS)
-    lead_zh = f'{esc(SITE["tagline"])}。{total} 篇文档，分 {len(SECTIONS)} 章。每个工具一页：做什么、怎么调、哪些选项要紧、本仓库实际配置了什么。'
-    lead_en = f'{esc(SITE["tagline"])}. {total} documents in {len(SECTIONS)} sections. Each tool has its own page: what it does, how to invoke it, which flags matter, and what this repository actually configures.'
-    lead_ja = f'{esc(SITE["tagline"])}。{total} 件のドキュメントを {len(SECTIONS)} 章に分けています。ツールごとに 1 ページ：役割・呼び出し方・重要なフラグ・このリポジトリでの実際の設定。'
+    lead_zh = f'{esc(SITE["tagline"])}。{total} 篇文档，分 {len(SECTIONS)} 章。本站区分仓库默认配置、可选安装和通用示例，不记录个人环境的私有设置。'
+    lead_en = f'A public, standalone terminal setup. {total} documents in {len(SECTIONS)} sections. The guide distinguishes repository defaults, optional installs and general examples; it does not document private machine settings.'
+    lead_ja = f'単体で使える公開ターミナル設定です。全 {len(SECTIONS)} 章、{total} 件の文書に、既定の設定、任意の導入、一般的な使用例を分けて記載しています。個人の非公開設定は含みません。'
     html = f'''{head_block("dotfiles.iamcheyan.com", SITE["tagline"], "")}
 <body>
 <a class="skip-link" href="#main">{lang_span({"zh": "跳到正文", "en": "Skip to content", "ja": "本文へ"}, LANGS)}</a>
@@ -961,15 +959,20 @@ def prescan_titles() -> None:
     for slug, _label, _scope, docs in SECTIONS:
         for doc, _t, _s in docs:
             src = SOURCE / slug / f"{doc}.md"
-            if not src.exists():
-                continue
             _blocks, lang_meta = doc_lang_meta(src)
-            existing = LANG_TITLES.get((slug, doc), {})
-            existing.update(lang_meta)
-            LANG_TITLES[(slug, doc)] = existing
+            LANG_TITLES[(slug, doc)] = {lang: lang_meta.get(lang, lang_meta["zh"]) for lang in LANGS}
 
 
 def main() -> None:
+    global SITE_REVISION
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "--verify", "HEAD"],
+            capture_output=True, text=True, timeout=10, check=True,
+        )
+        SITE_REVISION = result.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        SITE_REVISION = ""
     OUT.mkdir(parents=True, exist_ok=True)
     prescan_titles()
     written = 0

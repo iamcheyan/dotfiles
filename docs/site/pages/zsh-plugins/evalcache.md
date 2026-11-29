@@ -47,7 +47,7 @@ eval "$(atuin init zsh)"
 ## 缓存机制
 
 ```text
-~/.cache/zsh/evalcache/
+~/.zsh-evalcache/
 ├── atuin-init-zsh
 └── zoxide-init-zsh
 ```
@@ -59,7 +59,7 @@ eval "$(atuin init zsh)"
 | 情况 | 行为 |
 |---|---|
 | 缓存不存在 | 执行命令并写入缓存 |
-| 工具版本变化 | evalcache 会比较二进制修改时间，过期则重算 |
+| 命令、参数或函数定义变化 | 缓存键变化后重新生成 |
 | 手动删除缓存 | 下次启动重新生成 |
 
 ## 为什么值得
@@ -76,11 +76,11 @@ eval "$(atuin init zsh)"
 
 ```bash
 # 看缓存内容
-ls ~/.cache/zsh/evalcache/
-cat ~/.cache/zsh/evalcache/zoxide-init-zsh | head
+ls ~/.zsh-evalcache/
+cat ~/.zsh-evalcache/zoxide-init-zsh | head
 
 # 强制重建
-rm -rf ~/.cache/zsh/evalcache
+rm -rf "${ZSH_EVALCACHE_DIR:-$HOME/.zsh-evalcache}"
 exec zsh
 ```
 
@@ -94,7 +94,7 @@ exec zsh
 | 输出依赖当前目录 | 缓存是全局的，会出错 |
 | 工具每次输出都不同 | 缓存失去意义 |
 
-`evalcache` 适合「输出只随版本变化」的工具，不适合「输出随环境变化」的工具。
+`evalcache` 适合「输出只随命令、参数和函数定义变化」的工具；它不会按二进制修改时间自动失效。
 
 ## 与其它加速手段的区别
 
@@ -103,7 +103,7 @@ exec zsh
 | evalcache | 缓存 `eval "$(...)"` 的输出 |
 | fnm 惰性加载 | 推迟到第一次用 Node 时初始化 |
 | Zinit 缓存 | 插件本体不重新下载 |
-| `zinit ice lucid` | 延迟插件的键位绑定 |
+| `zinit ice lucid` | 抑制加载提示；不延迟插件键位 |
 
 它们解决不同环节，可以叠加。
 
@@ -111,7 +111,7 @@ exec zsh
 
 **`_evalcache: command not found`**：evalcache 没加载。检查 `zsh_plugins_load_main` 里那行，以及它是否在 `zshrc` 调用 `zsh_plugins_load_main` 之前定义。
 
-**改了 atuin 配置但没生效**：缓存还是旧的。`rm -rf ~/.cache/zsh/evalcache`。
+**改了 atuin 配置但没生效**：缓存还是旧的。`rm -rf "${ZSH_EVALCACHE_DIR:-$HOME/.zsh-evalcache}"`。
 
 **缓存目录不存在**：第一次运行时自动创建。如果创建失败，检查 `$XDG_CACHE_HOME` 的权限。
 
@@ -168,7 +168,7 @@ except it only actually executes when the cache does not exist or the tool has b
 ## Cache mechanism
 
 ```text
-~/.cache/zsh/evalcache/
+~/.zsh-evalcache/
 ├── atuin-init-zsh
 └── zoxide-init-zsh
 ```
@@ -180,7 +180,7 @@ Invalidation conditions:
 | Situation | Behavior |
 |---|---|
 | Cache missing | Executes the command and writes the cache |
-| Tool version changed | evalcache compares the binary's modification time and recomputes if stale |
+| Command, arguments, or function definition changes | The cache key changes and output is regenerated |
 | Cache deleted manually | Regenerated on next startup |
 
 ## Why it is worth it
@@ -197,11 +197,11 @@ For people who open new terminals or tmux panes often, the difference is obvious
 
 ```bash
 # 看缓存内容
-ls ~/.cache/zsh/evalcache/
-cat ~/.cache/zsh/evalcache/zoxide-init-zsh | head
+ls ~/.zsh-evalcache/
+cat ~/.zsh-evalcache/zoxide-init-zsh | head
 
 # 强制重建
-rm -rf ~/.cache/zsh/evalcache
+rm -rf "${ZSH_EVALCACHE_DIR:-$HOME/.zsh-evalcache}"
 exec zsh
 ```
 
@@ -215,7 +215,7 @@ If atuin or zoxide behaves oddly after an upgrade, clear this directory first.
 | Output depends on the current directory | The cache is global, so it will be wrong |
 | Tool output differs every time | The cache loses its point |
 
-`evalcache` suits tools whose "output only changes with version", not tools whose "output changes with the environment".
+`evalcache` suits output that is stable for a given command, arguments, and function definition; it does not invalidate automatically from a binary's modification time.
 
 ## Difference from other speedup techniques
 
@@ -232,7 +232,7 @@ They solve different stages and can be combined.
 
 **`_evalcache: command not found`**: evalcache is not loaded. Check the line in `zsh_plugins_load_main`, and whether it is defined before `zshrc` calls `zsh_plugins_load_main`.
 
-**Changed the atuin config but it did not take effect**: the cache is still old. Run `rm -rf ~/.cache/zsh/evalcache`.
+**Changed the atuin config but it did not take effect**: the cache is still old. Run `rm -rf "${ZSH_EVALCACHE_DIR:-$HOME/.zsh-evalcache}"`.
 
 **The cache directory does not exist**: it is created automatically on first run. If creation fails, check the permissions of `$XDG_CACHE_HOME`.
 
@@ -289,7 +289,7 @@ eval "$(atuin init zsh)"
 ## キャッシュの仕組み
 
 ```text
-~/.cache/zsh/evalcache/
+~/.zsh-evalcache/
 ├── atuin-init-zsh
 └── zoxide-init-zsh
 ```
@@ -301,7 +301,7 @@ eval "$(atuin init zsh)"
 | 状況 | 動作 |
 |---|---|
 | キャッシュが存在しない | コマンドを実行してキャッシュに書き込む |
-| ツールのバージョンが変わった | evalcache はバイナリの更新時刻を比較し、古ければ再計算する |
+| コマンド、引数、関数定義が変わった | キャッシュキーが変わり、出力が再生成される |
 | キャッシュを手動で削除 | 次回起動時に再生成される |
 
 ## 価値がある理由
@@ -318,11 +318,11 @@ eval "$(atuin init zsh)"
 
 ```bash
 # 看缓存内容
-ls ~/.cache/zsh/evalcache/
-cat ~/.cache/zsh/evalcache/zoxide-init-zsh | head
+ls ~/.zsh-evalcache/
+cat ~/.zsh-evalcache/zoxide-init-zsh | head
 
 # 强制重建
-rm -rf ~/.cache/zsh/evalcache
+rm -rf "${ZSH_EVALCACHE_DIR:-$HOME/.zsh-evalcache}"
 exec zsh
 ```
 
@@ -336,7 +336,7 @@ atuin や zoxide をアップグレードした後に動作がおかしい場合
 | 出力がカレントディレクトリに依存する | キャッシュはグローバルなため誤動作する |
 | 出力が毎回異なるツール | キャッシュの意味がなくなる |
 
-`evalcache` は「出力がバージョンによってのみ変わる」ツールに向いており、「出力が環境によって変わる」ツールには向きません。
+`evalcache` はコマンド、引数、関数定義に対して出力が安定するツールに向いています。バイナリの更新時刻だけで自動無効化するわけではありません。
 
 ## 他の高速化手段との違い
 
@@ -345,7 +345,7 @@ atuin や zoxide をアップグレードした後に動作がおかしい場合
 | evalcache | `eval "$(...)"` の出力をキャッシュ |
 | fnm の遅延読み込み | 初めて Node を使う時まで初期化を先送り |
 | Zinit キャッシュ | プラグイン本体を再ダウンロードしない |
-| `zinit ice lucid` | プラグインのキーバインドを遅延 |
+| `zinit ice lucid` | 読み込みメッセージを抑え、キー設定は遅延しない |
 
 それぞれ異なる段階を解決するため、併用できます。
 
@@ -353,7 +353,7 @@ atuin や zoxide をアップグレードした後に動作がおかしい場合
 
 **`_evalcache: command not found`**：evalcache が読み込まれていません。`zsh_plugins_load_main` 内のその行と、`zshrc` が `zsh_plugins_load_main` を呼ぶより前に定義されているかを確認します。
 
-**atuin の設定を変えたのに反映されない**：キャッシュが古いままです。`rm -rf ~/.cache/zsh/evalcache` を実行します。
+**atuin の設定を変えたのに反映されない**：キャッシュが古いままです。`rm -rf "${ZSH_EVALCACHE_DIR:-$HOME/.zsh-evalcache}"` を実行します。
 
 **キャッシュディレクトリが存在しない**：初回実行時に自動作成されます。作成に失敗する場合は `$XDG_CACHE_HOME` の権限を確認します。
 

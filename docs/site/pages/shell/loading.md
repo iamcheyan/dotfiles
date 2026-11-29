@@ -62,7 +62,7 @@ dotfiles_root="${${(%):-%x}:A:h}"
 ## 第四段：按顺序加载
 
 ```text
-plugins/zinit/zinit.zsh          Zinit 本体 + zz 函数
+plugins/zinit/zinit.zsh          Zinit 本体
 plugins/zsh-plugins.zsh          只定义三个加载函数，不执行
 plugins/prompt/prompt.zsh        Starship（仅交互终端）
 plugins/tools/tools.zsh          CLI 工具 + direnv/atuin 初始化
@@ -195,7 +195,7 @@ dotfiles_root="${${(%):-%x}:A:h}"
 ## Section 4: loading in order
 
 ```text
-plugins/zinit/zinit.zsh          Zinit 本体 + zz 函数
+plugins/zinit/zinit.zsh          Zinit 本体
 plugins/zsh-plugins.zsh          只定义三个加载函数，不执行
 plugins/prompt/prompt.zsh        Starship（仅交互终端）
 plugins/tools/tools.zsh          CLI 工具 + direnv/atuin 初始化
@@ -328,7 +328,7 @@ dotfiles_root="${${(%):-%x}:A:h}"
 ## 第 4 段：順番にロード
 
 ```text
-plugins/zinit/zinit.zsh          Zinit 本体 + zz 函数
+plugins/zinit/zinit.zsh          Zinit 本体
 plugins/zsh-plugins.zsh          只定义三个加载函数，不执行
 plugins/prompt/prompt.zsh        Starship（仅交互终端）
 plugins/tools/tools.zsh          CLI 工具 + direnv/atuin 初始化

@@ -3,9 +3,6 @@ name: Deploy dotfiles site
 on:
   push:
     branches: [main]
-    paths:
-      - "docs/site/**"
-      - ".github/workflows/deploy-site.yml"
   workflow_dispatch:
 
 permissions:
@@ -22,13 +19,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # changes.html shows up to 14 commits, not just the checkout tip.
+          fetch-depth: 14
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install Markdown renderer
         run: pip install "Markdown==3.7"
-      - name: Build static site
-        run: python3 docs/site/build.py
+      - name: Build and check static site
+        run: |
+          python3 docs/site/build.py
+          python3 docs/site/check.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

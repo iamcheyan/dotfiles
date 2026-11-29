@@ -1,4 +1,4 @@
-> 摘要：chmod、chown、sudo、pkexec 等权限命令，含数字权限记法、私钥保护和本机提权路径。
+> 摘要：chmod、chown、sudo、pkexec 等权限命令，含数字权限记法、私钥保护和通用提权路径。
 
 # 权限与提权
 
@@ -90,7 +90,7 @@ sudo -v                   # 续期凭据缓存（不用重复输密码）
 
 `sudo !!` 值得背下来：提示 `Permission denied` 之后直接敲它。
 
-本机是 sudo 免密用户（tetsuya 在 sudoers NOPASSWD 组），但**免密不等于可以乱来**——`sudo rm -rf /` 没有第二次确认。涉及系统级操作前先想备份，见[维护与边界](../maintenance/boundaries.html)。
+当前用户是否能免密 sudo 取决于系统策略；**免密不等于可以乱来**——`sudo rm -rf /` 没有第二次确认。涉及系统级操作前先想备份，见[维护与边界](../maintenance/boundaries.html)。
 
 **日志**：sudo 执行记录在 `/var/log/auth.log`，出安全相关问题时 `sudo grep sudo /var/log/auth.log | tail`。
 
@@ -102,7 +102,7 @@ su -              # 切 root
 exit              # 切回去
 ```
 
-服务账号排查时用，例如 `su - tetsuya` 从 root 回到本人验证权限问题。
+服务账号排查时用，例如 `su - USER` 从 root 回到本人验证权限问题。
 
 ## pkexec
 
@@ -113,7 +113,7 @@ pkexec command    # 以 root 执行，弹图形认证框
 pkexec bash       # root shell（不推荐日常用）
 ```
 
-本机的桌面环境（Xvnc 会话）里，需要 root 的 GUI 操作（如包管理器）会走这条路。**审查自定义 polkit 规则是安全纪律**：规则文件在 `/usr/share/polkit-1/rules.d/` 和 `/etc/polkit-1/rules.d/`，新增规则要看清它给谁授权、授权范围多大。规则写宽了（比如对任何含 `mount.cifs` 的命令直接放行）等于开后门。
+在桌面会话中，需要 root 的 GUI 操作（如包管理器）会走这条路。**审查自定义 polkit 规则是安全纪律**：规则文件在 `/usr/share/polkit-1/rules.d/` 和 `/etc/polkit-1/rules.d/`，新增规则要看清它给谁授权、授权范围多大。规则写宽了（比如对任何含 `mount.cifs` 的命令直接放行）等于开后门。
 
 ## 组与身份
 
@@ -133,13 +133,13 @@ newgrp docker      # 临时切换到附加组（不用重新登录）
 
 **私钥权限太松 SSH 拒绝**：`Permissions 0644 for 'id_ed25519' are too open`，`chmod 600` 它。
 
-**文件 owner 是 root 改不动**：`sudo chown tetsuya:tetsuya file`。
+**文件 owner 是 root 改不动**：`sudo chown USER:GROUP file`。
 
 **`sudo` 免密突然失效**：NOPASSWD 规则被组变更影响，`id` 确认自己还在 sudo 组。
 
 <!-- lang:en -->
 
-> Summary: Permission commands such as chmod, chown, sudo, and pkexec, including numeric permission notation, private key protection, and privilege-escalation paths on this machine.
+> Summary: Permission commands such as chmod, chown, sudo, and pkexec, including numeric permission notation, private key protection, and generic privilege-escalation paths.
 
 # Permissions and Privilege Escalation
 
@@ -231,7 +231,7 @@ sudo -v                   # 续期凭据缓存（不用重复输密码）
 
 `sudo !!` is worth memorizing: after a `Permission denied` prompt, just type it.
 
-This machine is a passwordless-sudo user (tetsuya is in the sudoers NOPASSWD group), but **passwordless does not mean reckless** — `sudo rm -rf /` has no second confirmation. Think about backups before any system-level operation; see [Maintenance and boundaries](../maintenance/boundaries.html).
+Whether a user can use passwordless sudo depends on local policy; **passwordless does not mean reckless** — `sudo rm -rf /` has no second confirmation. Think about backups before any system-level operation; see [Maintenance and boundaries](../maintenance/boundaries.html).
 
 **Logs**: sudo executions are recorded in `/var/log/auth.log`; for security-related issues, run `sudo grep sudo /var/log/auth.log | tail`.
 
@@ -243,7 +243,7 @@ su -              # 切 root
 exit              # 切回去
 ```
 
-Used when investigating service accounts, e.g. `su - tetsuya` from root back to yourself to verify permission problems.
+Used when investigating service accounts, e.g. `su - USER` from root back to yourself to verify permission problems.
 
 ## pkexec
 
@@ -254,7 +254,7 @@ pkexec command    # 以 root 执行，弹图形认证框
 pkexec bash       # root shell（不推荐日常用）
 ```
 
-Inside this machine's desktop environment (the Xvnc session), GUI operations that need root (such as a package manager) go this route. **Reviewing custom polkit rules is a security discipline**: rule files live in `/usr/share/polkit-1/rules.d/` and `/etc/polkit-1/rules.d/`; when adding a rule, look carefully at whom it authorizes and how broad the scope is. A rule written too loosely (for example, allowing any command containing `mount.cifs`) is equivalent to opening a backdoor.
+In a desktop session, GUI operations that need root (such as a package manager) go this route. **Reviewing custom polkit rules is a security discipline**: rule files live in `/usr/share/polkit-1/rules.d/` and `/etc/polkit-1/rules.d/`; when adding a rule, look carefully at whom it authorizes and how broad the scope is. A rule written too loosely (for example, allowing any command containing `mount.cifs`) is equivalent to opening a backdoor.
 
 ## Groups and identity
 
@@ -274,13 +274,13 @@ newgrp docker      # 临时切换到附加组（不用重新登录）
 
 **SSH rejects a private key with loose permissions**: `Permissions 0644 for 'id_ed25519' are too open`; run `chmod 600` on it.
 
-**Can't modify a file owned by root**: `sudo chown tetsuya:tetsuya file`.
+**Can't modify a file owned by root**: `sudo chown USER:GROUP file`.
 
 **Passwordless `sudo` suddenly stops working**: the NOPASSWD rule was affected by a group change; use `id` to confirm you're still in the sudo group.
 
 <!-- lang:ja -->
 
-> 要約：chmod、chown、sudo、pkexec などの権限コマンド。数値パーミッションの記法、秘密鍵の保護、本機での権限昇格の経路も含みます。
+> 要約：chmod、chown、sudo、pkexec などの権限コマンド。数値パーミッションの記法、秘密鍵の保護、一般的な権限昇格の経路も含みます。
 
 # 権限と昇格
 
@@ -372,7 +372,7 @@ sudo -v                   # 续期凭据缓存（不用重复输密码）
 
 `sudo !!` は暗記する価値があります：`Permission denied` と出た直後にそのまま叩けばいいのです。
 
-本機は sudo パスワードなしのユーザーです（tetsuya は sudoers の NOPASSWD グループ）が、**パスワードなしだからといって好き勝手してよいわけではありません** — `sudo rm -rf /` には 2 度目の確認はありません。システムレベルの操作の前には必ずバックアップを考えます。[メンテナンスと境界](../maintenance/boundaries.html)を参照してください。
+パスワードなし sudo を使えるかは環境のポリシーによって異なります。**パスワードなしだからといって好き勝手してよいわけではありません** — `sudo rm -rf /` には 2 度目の確認はありません。システムレベルの操作の前には必ずバックアップを考えます。[メンテナンスと境界](../maintenance/boundaries.html)を参照してください。
 
 **ログ**：sudo の実行記録は `/var/log/auth.log` にあります。セキュリティ関連の問題が出たら `sudo grep sudo /var/log/auth.log | tail` を実行します。
 
@@ -384,7 +384,7 @@ su -              # 切 root
 exit              # 切回去
 ```
 
-サービスアカウントの調査時に使います。例えば root から `su - tetsuya` で本人に戻り、権限の問題を検証します。
+サービスアカウントの調査時に使います。例えば root から `su - USER` で本人に戻り、権限の問題を検証します。
 
 ## pkexec
 
@@ -395,7 +395,7 @@ pkexec command    # 以 root 执行，弹图形认证框
 pkexec bash       # root shell（不推荐日常用）
 ```
 
-本機のデスクトップ環境（Xvnc セッション）では、root が必要な GUI 操作（パッケージマネージャーなど）はこの経路を使います。**カスタム polkit ルールのレビューはセキュリティ規律です**：ルールファイルは `/usr/share/polkit-1/rules.d/` と `/etc/polkit-1/rules.d/` にあり、新しいルールを追加するときは誰にどの範囲の権限を与えるのかをよく確認します。ルールを広く書きすぎると（例えば `mount.cifs` を含むすべてのコマンドを無条件に許可するなど）バックドアを開けるのと同じです。
+デスクトップセッションでは、root が必要な GUI 操作（パッケージマネージャーなど）はこの経路を使います。**カスタム polkit ルールのレビューはセキュリティ規律です**：ルールファイルは `/usr/share/polkit-1/rules.d/` と `/etc/polkit-1/rules.d/` にあり、新しいルールを追加するときは誰にどの範囲の権限を与えるのかをよく確認します。ルールを広く書きすぎると（例えば `mount.cifs` を含むすべてのコマンドを無条件に許可するなど）バックドアを開けるのと同じです。
 
 ## グループと身元
 
@@ -415,6 +415,6 @@ newgrp docker      # 临时切换到附加组（不用重新登录）
 
 **秘密鍵の権限が緩くて SSH に拒否される**：`Permissions 0644 for 'id_ed25519' are too open`。`chmod 600` を実行します。
 
-**owner が root のファイルが変更できない**：`sudo chown tetsuya:tetsuya file`。
+**owner が root のファイルが変更できない**：`sudo chown USER:GROUP file`。
 
 **`sudo` のパスワードなし化が突然効かなくなる**：NOPASSWD ルールがグループ変更の影響を受けています。`id` で自分がまだ sudo グループにいるか確認します。

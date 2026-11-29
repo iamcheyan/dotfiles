@@ -110,7 +110,7 @@ journalctl -u 服务名 -n 100
 journalctl -u 服务名 -p err -b
 ```
 
-## 本机专属
+## 通用组合
 
 ```bash
 export GH_CONFIG_DIR=~/.config/gh     # gh 认证目录（cron/脚本必带）
@@ -386,7 +386,7 @@ journalctl -u 服务名 -n 100
 journalctl -u 服务名 -p err -b
 ```
 
-## 本機固有
+## 通用组合
 
 ```bash
 export GH_CONFIG_DIR=~/.config/gh     # gh 认证目录（cron/脚本必带）

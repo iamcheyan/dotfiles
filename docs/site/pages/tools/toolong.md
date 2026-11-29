@@ -13,7 +13,7 @@
 - 自动打开 .bz / .bz2 压缩文件
 - 按自动检测的时间戳合并多个日志文件
 
-本仓库的定位：读 `~/.hermes/` 下的日志、journalctl 导出、agent session 日志（通常是 JSONL）——这类文件用 less/grep 看很费劲，toolong 帮你把时间戳高亮、行内 JSON 展开。
+本仓库的定位：读取 Agent 或服务导出的日志、journalctl 导出和 JSONL session 日志——这类文件用 less/grep 看很费劲，toolong 帮你把时间戳高亮、行内 JSON 展开。日志目录属于你的运行环境，不是公开 dotfiles 的固定路径。
 
 ## 来源与安装
 
@@ -103,7 +103,7 @@ tl -m a.log b.log -o merged.log   # 合并结果另存
 - Automatic opening of .bz / .bz2 compressed files
 - Merging log files by auto-detected timestamps
 
-Its slot in this repository: reading logs under `~/.hermes/`, journalctl dumps and agent session logs (usually JSONL) — files that are painful with less/grep, and where toolong's timestamp highlighting and in-line JSON expansion help.
+Its slot in this repository: reading Agent or service logs, journalctl dumps and session logs (usually JSONL) — files that are painful with less/grep, and where toolong's timestamp highlighting and in-line JSON expansion help. The log directory belongs to your runtime environment; public dotfiles does not require a fixed private path.
 
 ## Source and install
 
@@ -178,7 +178,7 @@ Once open, the UI offers search (`Ctrl+F`), row filters to narrow the view and t
 
 <!-- lang:ja -->
 
-> 要約：toolong（コマンドは `tl`）は Textualize 製のログビューアです。ターミナルでログファイルや JSONL を表示・tail・マージ・検索し、タイムスタンプを自動ハイライト、数 GB のファイルも即開けます。このリポジトリでは Hermes のログや agent セッションログの閲覧に使います。
+> 要約：toolong（コマンドは `tl`）は Textualize 製のログビューアです。ターミナルでログファイルや JSONL を表示・tail・マージ・検索し、タイムスタンプを自動ハイライト、数 GB のファイルも即開けます。このリポジトリでは Agent やサービスのログ、セッションログの閲覧に使います。
 
 # toolong
 
@@ -193,7 +193,7 @@ Once open, the UI offers search (`Ctrl+F`), row filters to narrow the view and t
 - .bz / .bz2 圧縮ファイルを自動で開く
 - 自動検出したタイムスタンプで複数ログをマージ
 
-このリポジトリでの位置づけ：`~/.hermes/` 配下のログ、journalctl のダンプ、agent セッションログ（たいてい JSONL）の閲覧です。less/grep では辛いこの手のファイルを、タイムスタンプのハイライトと行内 JSON の展開で快適に読めます。
+このリポジトリでの位置づけ：Agent やサービスが出力したログ、journalctl のダンプ、セッションログ（たいてい JSONL）を閲覧します。less/grep では辛いこの手のファイルを、タイムスタンプのハイライトと行内 JSON の展開で快適に読めます。ログの場所は実行環境に依存し、公開 dotfiles が非公開パスを要求することはありません。
 
 ## 入手とインストール
 

@@ -7,6 +7,7 @@
 ```text
 docs/site/
 ├── build.py        # 生成器：页面、导航、搜索索引、站点地图
+├── check.py        # 检查页面清单、站内链接、搜索索引和站点地图
 ├── styles.css      # CDS 外壳与文档版式（单文件，构建时内联）
 └── pages/
     ├── start/         # 01 章
@@ -83,6 +84,7 @@ Body…
 ```bash
 cd ~/dotfiles
 python3 docs/site/build.py
+python3 docs/site/check.py
 ```
 
 输出：
@@ -111,17 +113,18 @@ build/site/
 
 搜索索引由 `search_index()` 从 `SECTIONS`、`LANG_TITLES` 和三语标题生成，
 内联为 JSON。浏览器端按当前语言过滤，标题命中优先于描述与正文；`/` 聚焦搜索框，
-方向键选择结果，Enter 打开，Escape 关闭。
+方向键选择结果，Enter 打开，Escape 关闭。搜索覆盖标题和摘要，不搜索正文。
 
 ## 发布
 
-`.github/workflows/deploy-site.yml` 在 `docs/site/**` 或工作流自身变更时触发：
+`.github/workflows/deploy-site.yml` 在推送 `main` 或手动运行时触发：
 
-1. checkout 仓库
+1. 检出公开仓库，保留最多 14 条提交供「最近改动」页使用
 2. 安装 Python 3.12 与 `Markdown==3.7`
-3. 运行 `python3 docs/site/build.py`
-4. 上传 `build/site` 为 Pages artifact
-5. 部署到 GitHub Pages
+3. 运行 `python3 docs/site/build.py` 和 `python3 docs/site/check.py`
+4. 上传 `build/site` 为 Pages artifact，部署到 GitHub Pages
+
+每个 HTML 页的 `dotfiles-revision` 元标记记录构建时检出的公开提交，可用来核对线上是否已更新。
 
 ## 域名
 
@@ -163,6 +166,7 @@ build/site/
 ```text
 docs/site/
 ├── build.py        # generator: pages, navigation, search index, sitemap
+├── check.py        # checks page inventory, internal links, search index, and sitemap
 ├── styles.css      # CDS shell and documentation layout (inlined at build time)
 └── pages/
     ├── start/         # chapter 01
@@ -242,6 +246,7 @@ a page.
 ```bash
 cd ~/dotfiles
 python3 docs/site/build.py
+python3 docs/site/check.py
 ```
 
 Output:
@@ -270,18 +275,19 @@ build/site/
 
 `search_index()` builds a JSON index from `SECTIONS`, `LANG_TITLES` and the
 per-language titles. The browser filters it by active language; title matches rank
-above descriptions and body text. Press `/` to focus search, use the arrow keys to
+above descriptions. Article body text is not indexed. Press `/` to focus search, use the arrow keys to
 select a result, Enter to open it and Escape to close.
 
 ## Publishing
 
-`.github/workflows/deploy-site.yml` runs when `docs/site/**` or the workflow changes:
+`.github/workflows/deploy-site.yml` runs on pushes to `main` or on manual dispatch:
 
-1. checkout the repository
-2. install Python 3.12 and `Markdown==3.7`
-3. run `python3 docs/site/build.py`
-4. upload `build/site` as the Pages artifact
-5. deploy to GitHub Pages
+1. Check out the public repository with up to 14 commits for Recent changes.
+2. Install Python 3.12 and `Markdown==3.7`.
+3. Run `python3 docs/site/build.py` and `python3 docs/site/check.py`.
+4. Upload `build/site` as the Pages artifact and deploy it to GitHub Pages.
+
+The `dotfiles-revision` meta tag in each HTML page records the public commit checked out at build time, so the live version can be verified.
 
 ## Domain
 
@@ -326,6 +332,7 @@ header's Menu button.
 ```text
 docs/site/
 ├── build.py        # 生成器：ページ、ナビ、検索索引、サイトマップ
+├── check.py        # ページ一覧、内部リンク、検索索引、サイトマップを検証
 ├── styles.css      # CDS シェルと文書レイアウト（ビルド時にインライン化）
 └── pages/
     ├── start/         # 第 01 章
@@ -395,6 +402,7 @@ Cheyan Design System（CDS）を使用します：
 ```bash
 cd ~/dotfiles
 python3 docs/site/build.py
+python3 docs/site/check.py
 ```
 
 出力：
@@ -422,19 +430,19 @@ build/site/
 ## 検索
 
 `search_index()` が `SECTIONS`、`LANG_TITLES`、各言語のタイトルから JSON 索引を
-生成します。ブラウザ側で現在の言語に絞り、タイトル一致を説明文・本文より優先します。
+生成します。ブラウザ側で現在の言語に絞り、タイトル一致を説明文より優先します。本文は索引の対象外です。
 `/` で検索欄に移動し、矢印キーで選択、Enter で開き、Escape で閉じます。
 
 ## 公開
 
-`.github/workflows/deploy-site.yml` は `docs/site/**` またはワークフロー変更時に
-実行されます：
+`.github/workflows/deploy-site.yml` は `main` へのプッシュ時、または手動実行時に動きます：
 
-1. リポジトリを checkout
-2. Python 3.12 と `Markdown==3.7` をインストール
-3. `python3 docs/site/build.py` を実行
-4. `build/site` を Pages artifact としてアップロード
-5. GitHub Pages にデプロイ
+1. 公開リポジトリをチェックアウトし、「最近の変更」用に最大 14 件のコミットを取得します。
+2. Python 3.12 と `Markdown==3.7` をインストールします。
+3. `python3 docs/site/build.py` と `python3 docs/site/check.py` を実行します。
+4. `build/site` を Pages artifact としてアップロードし、GitHub Pages にデプロイします。
+
+各 HTML ページの `dotfiles-revision` メタタグに、ビルド時にチェックアウトした公開コミットを記録します。これでオンラインの版を確認できます。
 
 ## ドメイン
 

@@ -76,16 +76,16 @@ starship preset nerd-font-symbols  # 换预设
 ```text
 font-family = MesloLGS Nerd Font Mono
 font-size = 11
-background = #000000
-foreground = #f8f8f2
-cursor-color = #50fa7b
+background = #0000aa
+foreground = #ffff55
+cursor-color = #ffffff
 copy-on-select = clipboard
 window-padding-x = 5
 window-padding-y = 5
 keybind = f11=toggle_fullscreen
 ```
 
-配色是 Dracula 风格的 16 色板。`copy-on-select = clipboard` 意味着选中文本立即进系统剪贴板，不需要 `Ctrl+Shift+C`。
+配色使用 [Neovim Blue / Nostalgia](../configs/ghostty.html) 的 16 色板。`copy-on-select = clipboard` 意味着选中文本立即进系统剪贴板，不需要 `Ctrl+Shift+C`。
 
 **注意**：这个文件当前**没有**列入 `dotlink/dotlinkrc`。要让 Ghostty 用上它，需要手动建立链接：
 
@@ -154,7 +154,7 @@ set -g @plugin 'rickstaa/tmux-notify'
 | `tpm` | 插件管理器本体 |
 | `tmux-sensible` | 一组公认合理的默认值 |
 | `tmux-persist` | 保存/恢复会话 |
-| `tmux-continuum` | 自动保存、自动恢复 |
+| `tmux-continuum` | 定时保存；其启动恢复关闭 |
 | `tmux-yank` | 复制到系统剪贴板 |
 | `vim-tmux-navigator` | `Ctrl+h/j/k/l` 在 Neovim 和 tmux pane 间无缝切换 |
 | `tmux-fzf` | 用 fzf 选择 session/window/pane |
@@ -286,16 +286,16 @@ The configuration uses many Nerd Font glyphs (``, ``, ``, `󰏗`). The terminal 
 ```text
 font-family = MesloLGS Nerd Font Mono
 font-size = 11
-background = #000000
-foreground = #f8f8f2
-cursor-color = #50fa7b
+background = #0000aa
+foreground = #ffff55
+cursor-color = #ffffff
 copy-on-select = clipboard
 window-padding-x = 5
 window-padding-y = 5
 keybind = f11=toggle_fullscreen
 ```
 
-The color scheme is a Dracula-style 16-color palette. `copy-on-select = clipboard` means selected text goes straight into the system clipboard, no `Ctrl+Shift+C` needed.
+The 16-color palette follows [Neovim Blue / Nostalgia](../configs/ghostty.html). `copy-on-select = clipboard` means selected text goes straight into the system clipboard, no `Ctrl+Shift+C` needed.
 
 **Note**: this file is currently **not** listed in `dotlink/dotlinkrc`. To make Ghostty use it, create the link manually:
 
@@ -364,7 +364,7 @@ set -g @plugin 'rickstaa/tmux-notify'
 | `tpm` | The plugin manager itself |
 | `tmux-sensible` | A set of widely accepted sane defaults |
 | `tmux-persist` | Save/restore sessions |
-| `tmux-continuum` | Automatic saving and restoring |
+| `tmux-continuum` | Scheduled saves; its startup restore is off |
 | `tmux-yank` | Copy to the system clipboard |
 | `vim-tmux-navigator` | `Ctrl+h/j/k/l` moves seamlessly between Neovim and tmux panes |
 | `tmux-fzf` | Pick session/window/pane with fzf |
@@ -496,16 +496,16 @@ starship preset nerd-font-symbols  # 换预设
 ```text
 font-family = MesloLGS Nerd Font Mono
 font-size = 11
-background = #000000
-foreground = #f8f8f2
-cursor-color = #50fa7b
+background = #0000aa
+foreground = #ffff55
+cursor-color = #ffffff
 copy-on-select = clipboard
 window-padding-x = 5
 window-padding-y = 5
 keybind = f11=toggle_fullscreen
 ```
 
-カラースキームは Dracula 風の 16 色パレットです。`copy-on-select = clipboard` により、選択したテキストは即座にシステムクリップボードに入り、`Ctrl+Shift+C` は不要です。
+16 色パレットは [Neovim Blue / Nostalgia](../configs/ghostty.html) に準拠しています。`copy-on-select = clipboard` により、選択したテキストは即座にシステムクリップボードに入り、`Ctrl+Shift+C` は不要です。
 
 **注意**：このファイルは現在 `dotlink/dotlinkrc` に**登録されていません**。Ghostty に使わせるにはリンクを手動で張る必要があります：
 
@@ -574,7 +574,7 @@ set -g @plugin 'rickstaa/tmux-notify'
 | `tpm` | プラグインマネージャ本体 |
 | `tmux-sensible` | 広く受け入れられた妥当なデフォルト値集 |
 | `tmux-persist` | セッションの保存/復元 |
-| `tmux-continuum` | 自動保存・自動復元 |
+| `tmux-continuum` | 定期保存。起動時復元は無効 |
 | `tmux-yank` | システムクリップボードへのコピー |
 | `vim-tmux-navigator` | `Ctrl+h/j/k/l` で Neovim と tmux pane をシームレスに移動 |
 | `tmux-fzf` | fzf で session/window/pane を選択 |

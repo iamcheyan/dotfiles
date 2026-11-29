@@ -1,336 +1,79 @@
-> 摘要：tmux-continuum 定时自动保存会话，并可在 tmux 启动时自动恢复。
+> 摘要：tmux-continuum 负责定时保存；公开配置使用 tmux-persist 的钩子按会话恢复。
 
 # tmux-continuum
 
-## 用途
+## 公开配置
 
-`tmux-persist` 需要手动保存。`tmux-continuum` 在它之上加自动化：
+`config/tmux/tmux.conf` 通过 TPM 加载 `tmux-plugins/tmux-continuum`。`config/tmux/restore.conf` 将 `@continuum-save-interval` 设为 `15`（分钟），并将 `@continuum-restore` 设为 `off`。这里关闭的是 **continuum 的启动恢复**，不是所有自动恢复。TPM 加载之后，`restore-hooks.conf` 注册 `session-created` 钩子：创建与快照同名的会话时，公开脚本会尝试恢复该会话，并在最新快照为空时寻找较早的有效快照。
 
-- 每隔一段时间自动保存
-- 可选在 tmux 启动时自动恢复上次的会话
-- 状态栏显示保存状态
+## 保存链路
 
-它的目标是"不用记得保存"。
-
-## 加载方式
-
-```tmux
-set -g @plugin 'tmux-plugins/tmux-continuum'
-```
-
-本仓库没有为它设置任何选项，全部用默认值。
-
-## 默认行为
-
-| 行为 | 默认值 | 说明 |
-|---|---|---|
-| 自动保存间隔 | 15 分钟 | `@continuum-save-interval` |
-| 自动恢复 | **关闭** | `@continuum-restore` |
-| 状态栏提示 | 显示 | `@continuum-status` |
-| 开机启动 tmux | 关闭 | `@continuum-boot` |
-
-**自动恢复默认是关闭的**。这意味着装上 continuum 后，它会保存，但不会在你启动 tmux 时自动把旧会话读回来。
-
-## 常用配置项
-
-```tmux
-set -g @continuum-save-interval '15'        # 保存间隔（分钟）
-set -g @continuum-restore 'on'              # 启动 tmux 时自动恢复
-set -g @continuum-boot 'on'                 # 开机自动启动 tmux（需额外配置）
-set -g @continuum-status 'off'              # 关闭状态栏提示
-```
-
-本仓库没设这些，所以：
-
-- 每 15 分钟自动保存一次
-- 不会自动恢复
-- 状态栏有保存状态提示
-
-## 想开启自动恢复
-
-在 `~/.config/tmux/private.conf`（或 `private-after.conf`）里加：
-
-```tmux
-set -g @continuum-restore 'on'
-```
-
-然后重载配置：
-
-```bash
-tmux source-file ~/.config/tmux/tmux.conf
-```
-
-**注意**：自动恢复会覆盖你当前新开的空白会话。如果你习惯每次开干净的 tmux，不要开这个选项。
-
-## 与 persist 的关系
-
-continuum 依赖 persist 的保存能力：
-
-```text
-continuum（定时器）
-    └── 调用 persist 的保存逻辑
-          └── 写 ~/.tmux/resurrect/ 或类似目录
-```
-
-所以两个插件都要装。只装 continuum 不工作。
-
-## 保存文件位置
-
-默认在 `~/.local/share/tmux/resurrect/` 或插件指定的目录。具体：
-
-```bash
-ls ~/.config/tmux/plugins/tmux-continuum/
-tmux show -g @continuum-save-interval
-```
-
-## 状态栏提示
-
-开启时状态栏会显示保存状态，比如：
-
-```text
-[saved 2 min ago]
-```
-
-不需要时可以关掉：
-
-```tmux
-set -g @continuum-status 'off'
-```
+- continuum 依靠 `status-right` 的刷新触发保存，不是独立的后台定时器。自定义状态栏时保留它加入的 `#(...)`，或在加载 TPM 前设置 `status-right`。
+- `restore.conf` 为 continuum 配置了公开的 `continuum_save_wrapper.sh`，该脚本调用 tmux-persist 的 `save.sh quiet all`。TPM 插件也可能设置这个兼容选项，排错时查看生效值。
+- 分离客户端和关闭会话时另有公开的保存保护钩子。会话数据由 [tmux-persist](persist.html) 管理；continuum 不是第二套快照存储。
 
 ## 排错
 
-**从不自动保存**：continuum 没加载，或 persist 没装。`tmux show -g @plugin` 确认两个都在。
+```bash
+tmux show-options -gv @continuum-save-interval
+tmux show-options -gv @continuum-restore
+tmux show-options -gv @resurrect-save-script-path
+tmux show-options -gv status-right
+tmux show-hooks -g session-created
+```
 
-**保存间隔不对**：检查 `@continuum-save-interval`。单位是分钟，不是秒。
-
-**启动 tmux 时旧会话回来了**：`@continuum-restore` 被设成了 on。想关掉就显式设成 `off`。
-
-**状态栏变慢**：状态栏刷新会检查保存状态。间隔设太小（比如 1 分钟）会有开销。
-
-**和 auto-session（Neovim 插件）冲突**：两者都尝试恢复编辑现场。如果恢复后出现重复缓冲区，在 Neovim 侧调整 auto-session 的配置。
+若未定时保存，检查两个插件均已安装、状态栏启用且仍含 continuum 的保存命令。若新会话恢复了旧布局，即使 `@continuum-restore` 为 `off`，也应检查 `session-created` 钩子。可用 `Prefix + Ctrl+s` 手动保存。
 
 <!-- lang:en -->
-
-> Summary: tmux-continuum saves sessions automatically on a schedule and can restore them automatically when tmux starts.
+> Summary: tmux-continuum schedules saves; the public config uses tmux-persist hooks to restore individual sessions.
 
 # tmux-continuum
 
-## Purpose
+## Public configuration
 
-`tmux-persist` requires manual saving. `tmux-continuum` adds automation on top of it:
+`config/tmux/tmux.conf` loads `tmux-plugins/tmux-continuum` through TPM. `config/tmux/restore.conf` sets `@continuum-save-interval` to `15` minutes and `@continuum-restore` to `off`. This disables **continuum's startup restore**, not all automatic restoration. After TPM loads, `restore-hooks.conf` registers a `session-created` hook. When you create a session with a saved name, the public guard attempts to restore it and looks for an older usable snapshot if the latest one is empty.
 
-- Saves automatically at regular intervals
-- Optionally restores the last session when tmux starts
-- Shows the save status in the status bar
+## How saves run
 
-Its goal is "never having to remember to save".
-
-## How it is loaded
-
-```tmux
-set -g @plugin 'tmux-plugins/tmux-continuum'
-```
-
-This repository does not set any options for it; everything uses the defaults.
-
-## Default behavior
-
-| Behavior | Default | Description |
-|---|---|---|
-| Auto-save interval | 15 minutes | `@continuum-save-interval` |
-| Auto-restore | **Off** | `@continuum-restore` |
-| Status bar indicator | Shown | `@continuum-status` |
-| Start tmux at boot | Off | `@continuum-boot` |
-
-**Auto-restore is off by default**. This means that once continuum is installed, it saves, but it will not automatically read your old sessions back when you start tmux.
-
-## Common options
-
-```tmux
-set -g @continuum-save-interval '15'        # 保存间隔（分钟）
-set -g @continuum-restore 'on'              # 启动 tmux 时自动恢复
-set -g @continuum-boot 'on'                 # 开机自动启动 tmux（需额外配置）
-set -g @continuum-status 'off'              # 关闭状态栏提示
-```
-
-This repository does not set these, so:
-
-- Auto-save runs every 15 minutes
-- No auto-restore
-- The status bar shows the save status
-
-## Enabling auto-restore
-
-Add the following to `~/.config/tmux/private.conf` (or `private-after.conf`):
-
-```tmux
-set -g @continuum-restore 'on'
-```
-
-Then reload the config:
-
-```bash
-tmux source-file ~/.config/tmux/tmux.conf
-```
-
-**Note**: auto-restore will overwrite the blank session you just opened. If you prefer a clean tmux every time, do not enable this option.
-
-## Relationship with persist
-
-continuum relies on persist's saving capability:
-
-```text
-continuum（定时器）
-    └── 调用 persist 的保存逻辑
-          └── 写 ~/.tmux/resurrect/ 或类似目录
-```
-
-So both plugins must be installed. continuum alone does not work.
-
-## Save file location
-
-By default it goes to `~/.local/share/tmux/resurrect/` or a directory specified by the plugin. To check:
-
-```bash
-ls ~/.config/tmux/plugins/tmux-continuum/
-tmux show -g @continuum-save-interval
-```
-
-## Status bar indicator
-
-When enabled, the status bar shows the save status, for example:
-
-```text
-[saved 2 min ago]
-```
-
-If you don't need it, turn it off:
-
-```tmux
-set -g @continuum-status 'off'
-```
+- Continuum triggers saves through `status-right` refreshes; it is not a separate background timer. If you customize the status line, keep the `#(...)` command continuum adds, or set `status-right` before TPM loads.
+- `restore.conf` configures the public `continuum_save_wrapper.sh`, which calls tmux-persist's `save.sh quiet all`. A TPM plugin can also set this compatibility option, so inspect its effective value when troubleshooting.
+- Separate public hooks guard saves on client detach and session close. [tmux-persist](persist.html) owns the snapshots; continuum does not maintain a second store.
 
 ## Troubleshooting
 
-**Never auto-saves**: continuum is not loaded, or persist is not installed. Use `tmux show -g @plugin` to confirm both are present.
+```bash
+tmux show-options -gv @continuum-save-interval
+tmux show-options -gv @continuum-restore
+tmux show-options -gv @resurrect-save-script-path
+tmux show-options -gv status-right
+tmux show-hooks -g session-created
+```
 
-**Wrong save interval**: check `@continuum-save-interval`. The unit is minutes, not seconds.
-
-**Old sessions come back when starting tmux**: `@continuum-restore` is set to on. To turn it off, set it explicitly to `off`.
-
-**Status bar gets slow**: the status bar refresh checks the save status. A very small interval (e.g. 1 minute) adds overhead.
-
-**Conflicts with auto-session (Neovim plugin)**: both try to restore the editing state. If duplicate buffers appear after restore, adjust auto-session's configuration on the Neovim side.
+If scheduled saving does not work, check that both plugins are installed and the enabled status line still contains continuum's save command. If a new session restores an old layout even with `@continuum-restore` off, check the `session-created` hook. Use `Prefix + Ctrl+s` to save manually.
 
 <!-- lang:ja -->
-
-> 要約：tmux-continuum はセッションを定期的に自動保存し、tmux 起動時に自動的に復元することもできます。
+> 要約：tmux-continuum は定期保存を担当し、公開設定では tmux-persist のフックでセッションごとに復元します。
 
 # tmux-continuum
 
-## 用途
+## 公開設定
 
-`tmux-persist` は手動での保存が必要です。`tmux-continuum` はその上に自動化を追加します：
+`config/tmux/tmux.conf` は TPM 経由で `tmux-plugins/tmux-continuum` を読み込みます。`config/tmux/restore.conf` は `@continuum-save-interval` を `15` 分、`@continuum-restore` を `off` に設定します。無効になるのは **continuum の起動時復元**であり、すべての自動復元ではありません。TPM の読み込み後、`restore-hooks.conf` が `session-created` フックを登録します。保存済みの名前でセッションを作ると公開スクリプトが復元を試み、最新のスナップショットが空なら過去の有効なスナップショットを探します。
 
-- 定期的に自動保存する
-- 必要に応じて tmux 起動時に前回のセッションを自動復元する
-- ステータスバーに保存状態を表示する
+## 保存の仕組み
 
-めざすところは「保存を覚えておかなくてよい」状態です。
+- continuum は `status-right` の更新を使って保存を実行します。独立したバックグラウンドタイマーではありません。ステータス行をカスタマイズするときは、continuum が追加する `#(...)` を残すか、TPM の読み込み前に `status-right` を設定してください。
+- `restore.conf` は公開の `continuum_save_wrapper.sh` を指定し、そのスクリプトは tmux-persist の `save.sh quiet all` を呼び出します。TPM プラグインもこの互換オプションを設定することがあるため、問題があれば実際の値を確認してください。
+- クライアント切断時とセッション終了時には、別の公開フックが保存を保護します。スナップショットは [tmux-persist](persist.html) が管理し、continuum は別の保存先を持ちません。
 
-## 読み込み方法
-
-```tmux
-set -g @plugin 'tmux-plugins/tmux-continuum'
-```
-
-本リポジトリではこのプラグインのオプションを一切設定しておらず、すべてデフォルト値を使います。
-
-## デフォルトの動作
-
-| 動作 | デフォルト値 | 説明 |
-|---|---|---|
-| 自動保存間隔 | 15 分 | `@continuum-save-interval` |
-| 自動復元 | **オフ** | `@continuum-restore` |
-| ステータスバー表示 | 表示 | `@continuum-status` |
-| 起動時に tmux を開始 | オフ | `@continuum-boot` |
-
-**自動復元はデフォルトでオフです**。つまり、continuum を導入すると保存は行われますが、tmux 起動時に古いセッションが自動的に読み戻されることはありません。
-
-## よく使う設定項目
-
-```tmux
-set -g @continuum-save-interval '15'        # 保存间隔（分钟）
-set -g @continuum-restore 'on'              # 启动 tmux 时自动恢复
-set -g @continuum-boot 'on'                 # 开机自动启动 tmux（需额外配置）
-set -g @continuum-status 'off'              # 关闭状态栏提示
-```
-
-本リポジトリではこれらを設定していないため：
-
-- 15 分ごとに自動保存される
-- 自動復元されない
-- ステータスバーに保存状態が表示される
-
-## 自動復元を有効にするには
-
-`~/.config/tmux/private.conf`（または `private-after.conf`）に以下を追加します：
-
-```tmux
-set -g @continuum-restore 'on'
-```
-
-その後、設定を再読み込みします：
+## トラブルシューティング
 
 ```bash
-tmux source-file ~/.config/tmux/tmux.conf
+tmux show-options -gv @continuum-save-interval
+tmux show-options -gv @continuum-restore
+tmux show-options -gv @resurrect-save-script-path
+tmux show-options -gv status-right
+tmux show-hooks -g session-created
 ```
 
-**注意**：自動復元は新しく開いた空のセッションを上書きします。毎回クリーンな tmux で作業したい場合は、このオプションを有効にしないでください。
-
-## persist との関係
-
-continuum は persist の保存機能に依存しています：
-
-```text
-continuum（定时器）
-    └── 调用 persist 的保存逻辑
-          └── 写 ~/.tmux/resurrect/ 或类似目录
-```
-
-したがって両方のプラグインをインストールする必要があります。continuum だけでは動作しません。
-
-## 保存ファイルの場所
-
-デフォルトは `~/.local/share/tmux/resurrect/` またはプラグインが指定するディレクトリです。確認方法：
-
-```bash
-ls ~/.config/tmux/plugins/tmux-continuum/
-tmux show -g @continuum-save-interval
-```
-
-## ステータスバー表示
-
-有効にするとステータスバーに保存状態が表示されます。例：
-
-```text
-[saved 2 min ago]
-```
-
-不要な場合はオフにできます：
-
-```tmux
-set -g @continuum-status 'off'
-```
-
-## トラブルシュート
-
-**自動保存が一度も行われない**：continuum が読み込まれていないか、persist が未導入です。`tmux show -g @plugin` で両方あることを確認します。
-
-**保存間隔がおかしい**：`@continuum-save-interval` を確認します。単位は秒ではなく分です。
-
-**tmux 起動時に古いセッションが戻ってくる**：`@continuum-restore` が on になっています。オフにしたい場合は明示的に `off` を設定します。
-
-**ステータスバーが遅くなる**：ステータスバーの更新時に保存状態を確認します。間隔を極端に短く（たとえば 1 分）するとオーバーヘッドが出ます。
-
-**auto-session（Neovim プラグイン）との競合**：両者が編集状態の復元を試みます。復元後にバッファが重複する場合は、Neovim 側で auto-session の設定を調整します。
+定期保存されない場合は、両方のプラグインがインストールされ、ステータス行が有効で continuum の保存コマンドが残っているか確認します。`@continuum-restore` が off でも新しいセッションに以前のレイアウトが戻る場合は、`session-created` フックを確認してください。手動保存は `Prefix + Ctrl+s` です。

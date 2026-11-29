@@ -1,504 +1,87 @@
-> 摘要：packtar 按 gitignore 打包当前目录，三个解压脚本处理 zip 的方式各不相同。
+> 摘要：从当前目录创建归档，或按两种方式解压 ZIP。
 
 # 归档工具
 
-## packtar
+## packtar.sh
 
-### 用途
-
-把当前目录打成 `tar.gz` 放到**父目录**，自动应用 `.gitignore` 和 `.tar-exclude` 规则。
-
-### 用法
+在要打包的目录运行（公开配置没有 `packtar` 别名）：
 
 ```bash
-packtar myarchive                 # 输出 ../myarchive.tar.gz
-packtar --day 7 myarchive         # 只打包最近 7 天变更的文件
-packtar --day 30 backup           # 最近 30 天
+bash "$HOME/dotfiles/tools/packtar.sh" myarchive
+bash "$HOME/dotfiles/tools/packtar.sh" --day 7 myarchive
 ```
 
-### 默认行为
+输出为父目录中的 `myarchive.tar.gz`，同名归档可能被覆盖。默认按修改时间选最近 1 天，`--day 0` 关闭时间筛选。脚本排除 `.git` 并读取可选的 `.tar-exclude`。在含 `.git` 目录的仓库根执行时间筛选时，用 Git 枚举已跟踪及未被忽略的未跟踪文件；其他情况下可能用 `find`，不能保证遵守所有忽略规则。不要把归档当完整备份；分享前用 `tar -tzf ../myarchive.tar.gz` 核对内容。
 
-**只打包最近一天有变化的文件**（`DAY_RANGE=1`）。这不是完整备份。
+## 解压 ZIP
 
-```bash
-DAY_RANGE=1
-...
-if date -d "now - ${DAY_RANGE} days" >/dev/null 2>&1; then
-    touch -d "now - ${DAY_RANGE} days" "${TODAY_MARKER_FILE}"
-```
-
-然后只包含比这个时间戳新的文件。
-
-### 排除规则
-
-优先级从高到低：
-
-1. `--exclude=".git"` 和 `--exclude=".git/*"` — 硬编码
-2. `.tar-exclude` 文件 — `--exclude-from`
-3. `.gitignore` — 通过 `git ls-files` 生成文件列表
-
-```bash
-if [ -f "$GITIGNORE_FILE" ]; then
-    GITIGNORE_MATCHES="$(git -C "${CURRENT_DIR}" ls-files -i -o --exclude-standard --directory)"
-    ...
-    git -C "${CURRENT_DIR}" ls-files -z --cached --others --exclude-standard | ...
-fi
-```
-
-用 `git ls-files --cached --others --exclude-standard` 列出「已跟踪 + 未跟踪但未被忽略」的文件，天然应用了 `.gitignore`。
-
-### 输出
-
-```text
-Creating archive: /home/user/project -> /home/user/myarchive.tar.gz
-Found: /home/user/project/.gitignore (applying gitignore exclusions)
-Excluded files (from gitignore):
-  node_modules/
-  dist/
-Exclusion rule: generate the file list with git ls-files
-Exclusion rule: generate the file list with git ls-files (last 1 days)
-Archive created: /home/user/myarchive.tar.gz (2.3M)
-```
-
-### 不是备份工具
-
-它只打包**最近变更**的文件，且排除 gitignore 的内容。想完整备份：
-
-```bash
-tar czf ../full-backup.tar.gz --exclude=.git .
-```
-
-### 空格处理
-
-```bash
-if tar --help 2>/dev/null | "${TAR_HELP_MATCHER[@]}" "--null"; then
-    TAR_SUPPORTS_NULL=1
-fi
-```
-
-支持 `--null` 时用 NUL 分隔传文件名，正确处理带空格和换行的路径。不支持时打印警告。
-
-## 三个解压脚本
-
-### unzip_here.sh
-
-```bash
-find "$BASE_DIR" -type f -name '*.zip' -print0 | while IFS= read -r -d '' zip_file; do
-  dir=$(dirname "$zip_file")
-  echo "Extracting: $zip_file -> $dir"
-  unzip -n -d "$dir" "$zip_file"
-done
-```
-
-| 特性 | 说明 |
+| 命令 | 搜索范围与目的地 |
 |---|---|
-| 递归 | 是 |
-| 解压到 | zip 所在目录 |
-| 覆盖 | 否（`-n`） |
-| 入口 | `unzip:here` 别名 |
+| `bash "$HOME/dotfiles/tools/unzip_here.sh"` | 递归查找 `*.zip`，解压到每个 ZIP 所在目录 |
+| `bash "$HOME/dotfiles/tools/unzip_all.sh"` | 仅匹配当前目录的 `*.zip`，分别解压到同名子目录 |
 
-### unzip_all.sh
+两者用 `unzip -n` 保留已有文件。对不熟悉的归档先检查内容，最好解压到空目录。
 
-```bash
-target_dir="$parent_dir/$zip_name"
-mkdir -p "$target_dir"
-unzip -n -d "$target_dir" "$zip_file"
-```
+## 在 WSL 打开 Windows 资源管理器
 
-| 特性 | 说明 |
-|---|---|
-| 递归 | 是 |
-| 解压到 | 每个 zip 的同名子目录 |
-| 覆盖 | 否 |
-
-与 `unzip_here.sh` 的区别：这个会建子目录，避免多个 zip 的内容混在一起。
-
-### 旧版内联脚本
-
-`tools/unzip_all.sh` 里还有一段只处理当前目录的版本：
-
-```bash
-for f in *.zip; do
-  dir="${f%.zip}"
-  mkdir -p "$dir"
-  unzip -n "$f" -d "$dir"
-done
-```
-
-不递归，只在当前目录工作。
-
-### 对照表
-
-| 脚本 | 递归 | 目标目录 | 适合 |
-|---|---|---|---|
-| `unzip_here.sh` | 是 | zip 所在目录 | 内容不冲突 |
-| `unzip_all.sh` | 是 | 同名子目录 | 多个 zip 并存 |
-| 内联版本 | 否 | 同名子目录 | 单目录快速处理 |
-
-## open_windows_folder.sh
-
-```bash
-if [[ $# -eq 0 ]]; then
-  folder_path=$(wslpath -w "$PWD")
-else
-  IFS=' '
-  folder_path="$*"
-fi
-explorer.exe "${folder_path}"
-```
-
-WSL 专用：把路径转成 Windows 格式，用资源管理器打开。
-
-`IFS=' '` + `"$*"` 是为了处理「未加引号导致路径被拆成多个参数」的情况。
-
-## 排错
-
-**packtar 打的包很小**：默认只含最近一天的文件。用 `--day 30` 放宽。
-
-**packtar 提示「no files were updated」**：时间窗内没有变更。调大 `--day`。
-
-**解压后文件散落**：用了 `unzip_here.sh`。改用 `unzip_all.sh` 建子目录。
-
-**带空格的文件名出错**：tar 不支持 `--null` 时会警告。升级 tar 或避免空格。
-
-**`unzip: command not found`**：`sudo apt install unzip`。
-
-**open_windows_folder 在非 WSL 上失败**：需要 `explorer.exe`，只有 WSL 有。
+`bash "$HOME/dotfiles/tools/open_windows_folder.sh"` 无参数时用 `wslpath -w` 转换当前目录并交给 `explorer.exe`；有参数时把参数合成路径直接传给 `explorer.exe`。
 
 <!-- lang:en -->
 
-> Summary: packtar packs the current directory honoring gitignore, and the three extraction scripts each handle zip files differently.
+> Summary: Archive the current directory or extract ZIP files in two ways.
 
 # Archive Tools
 
-## packtar
+## packtar.sh
 
-### Purpose
-
-Packs the current directory into a `tar.gz` placed in the **parent directory**, automatically applying `.gitignore` and `.tar-exclude` rules.
-
-### Usage
+Run this from the directory to archive. The public configuration does not define a `packtar` alias.
 
 ```bash
-packtar myarchive                 # 输出 ../myarchive.tar.gz
-packtar --day 7 myarchive         # 只打包最近 7 天变更的文件
-packtar --day 30 backup           # 最近 30 天
+bash "$HOME/dotfiles/tools/packtar.sh" myarchive
+bash "$HOME/dotfiles/tools/packtar.sh" --day 7 myarchive
 ```
 
-### Default Behavior
+The output is `myarchive.tar.gz` in the parent directory; an existing archive of that name may be overwritten. The default selects the last day by modification time; `--day 0` disables the time filter. The script excludes `.git` and reads an optional `.tar-exclude`. With a time filter at a repository root containing a `.git` directory, Git lists tracked files and non-ignored untracked files. Other cases can fall back to `find`, which does not guarantee Git ignore filtering. Do not treat the archive as a full backup; inspect it with `tar -tzf ../myarchive.tar.gz` before sharing.
 
-**Only files changed within the last day are packed** (`DAY_RANGE=1`). This is not a full backup.
+## Extract ZIP files
 
-```bash
-DAY_RANGE=1
-...
-if date -d "now - ${DAY_RANGE} days" >/dev/null 2>&1; then
-    touch -d "now - ${DAY_RANGE} days" "${TODAY_MARKER_FILE}"
-```
-
-Then only files newer than that timestamp are included.
-
-### Exclusion Rules
-
-In priority order from high to low:
-
-1. `--exclude=".git"` and `--exclude=".git/*"` — hardcoded
-2. The `.tar-exclude` file — `--exclude-from`
-3. `.gitignore` — the file list is generated via `git ls-files`
-
-```bash
-if [ -f "$GITIGNORE_FILE" ]; then
-    GITIGNORE_MATCHES="$(git -C "${CURRENT_DIR}" ls-files -i -o --exclude-standard --directory)"
-    ...
-    git -C "${CURRENT_DIR}" ls-files -z --cached --others --exclude-standard | ...
-fi
-```
-
-`git ls-files --cached --others --exclude-standard` lists "tracked + untracked but not ignored" files, so `.gitignore` is applied naturally.
-
-### Output
-
-```text
-Creating archive: /home/user/project -> /home/user/myarchive.tar.gz
-Found: /home/user/project/.gitignore (applying gitignore exclusions)
-Excluded files (from gitignore):
-  node_modules/
-  dist/
-Exclusion rule: generate the file list with git ls-files
-Exclusion rule: generate the file list with git ls-files (last 1 days)
-Archive created: /home/user/myarchive.tar.gz (2.3M)
-```
-
-### Not a Backup Tool
-
-It only packs **recently changed** files and excludes anything matching gitignore. For a full backup:
-
-```bash
-tar czf ../full-backup.tar.gz --exclude=.git .
-```
-
-### Handling Spaces
-
-```bash
-if tar --help 2>/dev/null | "${TAR_HELP_MATCHER[@]}" "--null"; then
-    TAR_SUPPORTS_NULL=1
-fi
-```
-
-When `--null` is supported, filenames are passed NUL-separated, so paths containing spaces and newlines are handled correctly. When it is not supported, a warning is printed.
-
-## The Three Extraction Scripts
-
-### unzip_here.sh
-
-```bash
-find "$BASE_DIR" -type f -name '*.zip' -print0 | while IFS= read -r -d '' zip_file; do
-  dir=$(dirname "$zip_file")
-  echo "Extracting: $zip_file -> $dir"
-  unzip -n -d "$dir" "$zip_file"
-done
-```
-
-| Feature | Description |
+| Command | Search and destination |
 |---|---|
-| Recursive | Yes |
-| Extracts to | The directory containing the zip |
-| Overwrites | No (`-n`) |
-| Entry point | `unzip:here` alias |
+| `bash "$HOME/dotfiles/tools/unzip_here.sh"` | Find `*.zip` recursively and extract each beside its archive |
+| `bash "$HOME/dotfiles/tools/unzip_all.sh"` | Match only `*.zip` in the current directory and extract each into a folder named after it |
 
-### unzip_all.sh
+Both use `unzip -n` to keep existing files. Inspect unfamiliar archives before extracting, preferably into an empty directory.
 
-```bash
-target_dir="$parent_dir/$zip_name"
-mkdir -p "$target_dir"
-unzip -n -d "$target_dir" "$zip_file"
-```
+## Open Windows Explorer from WSL
 
-| Feature | Description |
-|---|---|
-| Recursive | Yes |
-| Extracts to | A subdirectory named after each zip |
-| Overwrites | No |
-
-Difference from `unzip_here.sh`: this one creates a subdirectory, keeping the contents of multiple zips from mixing together.
-
-### Legacy Inline Script
-
-`tools/unzip_all.sh` also contains a version that only handles the current directory:
-
-```bash
-for f in *.zip; do
-  dir="${f%.zip}"
-  mkdir -p "$dir"
-  unzip -n "$f" -d "$dir"
-done
-```
-
-Not recursive; it only works in the current directory.
-
-### Comparison Table
-
-| Script | Recursive | Target directory | Best for |
-|---|---|---|---|
-| `unzip_here.sh` | Yes | The zip's own directory | Contents that don't collide |
-| `unzip_all.sh` | Yes | Same-named subdirectory | Multiple zips side by side |
-| Inline version | No | Same-named subdirectory | Quick one-directory jobs |
-
-## open_windows_folder.sh
-
-```bash
-if [[ $# -eq 0 ]]; then
-  folder_path=$(wslpath -w "$PWD")
-else
-  IFS=' '
-  folder_path="$*"
-fi
-explorer.exe "${folder_path}"
-```
-
-WSL-only: converts the path to Windows format and opens it in Explorer.
-
-`IFS=' '` + `"$*"` handles the case where "an unquoted path got split into multiple arguments".
-
-## Troubleshooting
-
-**packtar archives are tiny**: by default only files from the last day are included. Loosen it with `--day 30`.
-
-**packtar says "no files were updated"**: nothing changed within the time window. Increase `--day`.
-
-**Files scattered after extraction**: you used `unzip_here.sh`. Switch to `unzip_all.sh` to get subdirectories.
-
-**Errors with filenames containing spaces**: tar warns when it doesn't support `--null`. Upgrade tar or avoid spaces.
-
-**`unzip: command not found`**: `sudo apt install unzip`.
-
-**open_windows_folder fails off WSL**: it needs `explorer.exe`, which only exists in WSL.
+`bash "$HOME/dotfiles/tools/open_windows_folder.sh"` uses `wslpath -w` on the current directory if no argument is provided. With arguments it joins them as a path and passes that directly to `explorer.exe`.
 
 <!-- lang:ja -->
 
-> 要約：packtar は gitignore を守ってカレントディレクトリを固め、3 つの解凍スクリプトはそれぞれ zip の扱い方が違います。
+> 要約：現在のディレクトリをアーカイブし、2 種類の方法で ZIP を展開する。
 
 # アーカイブツール
 
-## packtar
+## packtar.sh
 
-### 役割
-
-カレントディレクトリを**親ディレクトリ**に `tar.gz` として固めます。`.gitignore` と `.tar-exclude` のルールを自動的に適用します。
-
-### 使い方
+アーカイブするディレクトリから実行します。公開設定には `packtar` エイリアスはありません。
 
 ```bash
-packtar myarchive                 # 输出 ../myarchive.tar.gz
-packtar --day 7 myarchive         # 只打包最近 7 天变更的文件
-packtar --day 30 backup           # 最近 30 天
+bash "$HOME/dotfiles/tools/packtar.sh" myarchive
+bash "$HOME/dotfiles/tools/packtar.sh" --day 7 myarchive
 ```
 
-### デフォルトの動作
+親ディレクトリに `myarchive.tar.gz` を作り、同名のアーカイブがあれば上書きする場合があります。既定では更新時刻が直近 1 日のファイルを選び、`--day 0` で期間の絞り込みを無効にします。`.git` は除外し、`.tar-exclude` があれば読み込みます。`.git` ディレクトリを持つリポジトリルートで期間を絞る場合、Git で追跡済みのファイルと無視されていない未追跡ファイルを列挙します。それ以外では `find` を使う場合があり、Git の無視規則は保証されません。完全なバックアップの代わりにはせず、共有前に `tar -tzf ../myarchive.tar.gz` で内容を確認します。
 
-**直近 1 日以内に変更のあったファイルだけを梱包します**（`DAY_RANGE=1`）。完全バックアップではありません。
+## ZIP を展開する
 
-```bash
-DAY_RANGE=1
-...
-if date -d "now - ${DAY_RANGE} days" >/dev/null 2>&1; then
-    touch -d "now - ${DAY_RANGE} days" "${TODAY_MARKER_FILE}"
-```
-
-その後、このタイムスタンプより新しいファイルだけを含めます。
-
-### 除外ルール
-
-優先度の高い順：
-
-1. `--exclude=".git"` と `--exclude=".git/*"` — ハードコード
-2. `.tar-exclude` ファイル — `--exclude-from`
-3. `.gitignore` — `git ls-files` でファイルリストを生成
-
-```bash
-if [ -f "$GITIGNORE_FILE" ]; then
-    GITIGNORE_MATCHES="$(git -C "${CURRENT_DIR}" ls-files -i -o --exclude-standard --directory)"
-    ...
-    git -C "${CURRENT_DIR}" ls-files -z --cached --others --exclude-standard | ...
-fi
-```
-
-`git ls-files --cached --others --exclude-standard` は「追跡済み + 未追跡だが無視されていない」ファイルを列挙するので、`.gitignore` が自然に適用されます。
-
-### 出力
-
-```text
-Creating archive: /home/user/project -> /home/user/myarchive.tar.gz
-Found: /home/user/project/.gitignore (applying gitignore exclusions)
-Excluded files (from gitignore):
-  node_modules/
-  dist/
-Exclusion rule: generate the file list with git ls-files
-Exclusion rule: generate the file list with git ls-files (last 1 days)
-Archive created: /home/user/myarchive.tar.gz (2.3M)
-```
-
-### バックアップツールではない
-
-**最近の変更**があったファイルだけを梱包し、gitignore の内容は除外します。完全バックアップを取りたい場合は：
-
-```bash
-tar czf ../full-backup.tar.gz --exclude=.git .
-```
-
-### 空白の処理
-
-```bash
-if tar --help 2>/dev/null | "${TAR_HELP_MATCHER[@]}" "--null"; then
-    TAR_SUPPORTS_NULL=1
-fi
-```
-
-`--null` に対応している場合は NUL 区切りでファイル名を渡すので、空白や改行を含むパスも正しく扱えます。非対応の場合は警告を表示します。
-
-## 3 つの解凍スクリプト
-
-### unzip_here.sh
-
-```bash
-find "$BASE_DIR" -type f -name '*.zip' -print0 | while IFS= read -r -d '' zip_file; do
-  dir=$(dirname "$zip_file")
-  echo "Extracting: $zip_file -> $dir"
-  unzip -n -d "$dir" "$zip_file"
-done
-```
-
-| 特徴 | 説明 |
+| コマンド | 検索範囲と展開先 |
 |---|---|
-| 再帰 | あり |
-| 解凍先 | zip があるディレクトリ |
-| 上書き | なし（`-n`） |
-| 入口 | `unzip:here` エイリアス |
+| `bash "$HOME/dotfiles/tools/unzip_here.sh"` | `*.zip` を再帰検索し、各 ZIP のあるディレクトリに展開 |
+| `bash "$HOME/dotfiles/tools/unzip_all.sh"` | 現在のディレクトリの `*.zip` のみを対象とし、それぞれ同名のサブディレクトリに展開 |
 
-### unzip_all.sh
+どちらも `unzip -n` を使い既存ファイルを保持します。見慣れないアーカイブは先に中身を確認し、できれば空のディレクトリに展開します。
 
-```bash
-target_dir="$parent_dir/$zip_name"
-mkdir -p "$target_dir"
-unzip -n -d "$target_dir" "$zip_file"
-```
+## WSL から Windows Explorer を開く
 
-| 特徴 | 説明 |
-|---|---|
-| 再帰 | あり |
-| 解凍先 | zip ごとに同名のサブディレクトリ |
-| 上書き | なし |
-
-`unzip_here.sh` との違い：こちらはサブディレクトリを作るので、複数の zip の中身が混ざりません。
-
-### 旧インラインスクリプト
-
-`tools/unzip_all.sh` にはカレントディレクトリだけを扱うバージョンも残っています：
-
-```bash
-for f in *.zip; do
-  dir="${f%.zip}"
-  mkdir -p "$dir"
-  unzip -n "$f" -d "$dir"
-done
-```
-
-再帰せず、カレントディレクトリだけで動きます。
-
-### 比較表
-
-| スクリプト | 再帰 | 展開先 | 向いている場面 |
-|---|---|---|---|
-| `unzip_here.sh` | あり | zip があるディレクトリ | 中身が衝突しないとき |
-| `unzip_all.sh` | あり | 同名サブディレクトリ | 複数 zip が並ぶとき |
-| インライン版 | なし | 同名サブディレクトリ | 単一ディレクトリのさっとした処理 |
-
-## open_windows_folder.sh
-
-```bash
-if [[ $# -eq 0 ]]; then
-  folder_path=$(wslpath -w "$PWD")
-else
-  IFS=' '
-  folder_path="$*"
-fi
-explorer.exe "${folder_path}"
-```
-
-WSL 専用：パスを Windows 形式に変換してエクスプローラーで開きます。
-
-`IFS=' '` + `"$*"` は「引用符がなくてパスが複数の引数に分割された」ケースを処理するためのものです。
-
-## トラブルシューティング
-
-**packtar のアーカイブが小さい**：デフォルトでは直近 1 日のファイルしか入りません。`--day 30` で緩めます。
-
-**packtar が「no files were updated」と言う**：時間窓内に変更がなかったということです。`--day` を大きくします。
-
-**解凍後にファイルが散らばる**：`unzip_here.sh` を使ったときです。サブディレクトリを作る `unzip_all.sh` に切り替えます。
-
-**空白を含むファイル名でエラー**：tar が `--null` 非対応のときは警告が出ます。tar を更新するか空白を避けてください。
-
-**`unzip: command not found`**：`sudo apt install unzip`。
-
-**open_windows_folder が WSL 以外で失敗する**：`explorer.exe` が必要で、WSL にしかありません。
+`bash "$HOME/dotfiles/tools/open_windows_folder.sh"` は引数がなければ `wslpath -w` で現在のディレクトリを変換します。引数があればパスとして連結し、そのまま `explorer.exe` に渡します。

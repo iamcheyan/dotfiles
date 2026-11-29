@@ -22,7 +22,7 @@ cat -n file         # 带行号输出
 tac file            # 倒序输出（cat 反过来）
 ```
 
-本机装了 **bat**（`batcat` 或 `bat`），带语法高亮和行号的分页器：
+公开配置可使用 **bat**（`batcat` 或 `bat`），带语法高亮和行号的分页器：
 
 ```bash
 bat script.py      # 高亮 + 行号 + Git 修改标记
@@ -55,7 +55,7 @@ grep -A3 -B3 'p' file      # 匹配行前后各 3 行
 grep -E 'a|b' file         # 扩展正则（ERE）
 ```
 
-本机默认用 **ripgrep**（`rg`），更快且默认遵守 `.gitignore`：
+公开配置可使用 **ripgrep**（`rg`），更快且默认遵守 `.gitignore`：
 
 ```bash
 rg pattern                # 递归搜当前目录
@@ -86,7 +86,7 @@ sed '/^#/d' file              # 删注释行
 sed -n '/begin/,/end/p' file  # 打印两个标记之间的内容
 ```
 
-本机也装了 **sd**，用直观的字符串替换代替 sed 的正则地狱：
+公开配置可使用 **sd**，用直观的字符串替换代替 sed 的正则地狱：
 
 ```bash
 sd 'old' 'new' file           # 字面替换，默认全局
@@ -110,13 +110,13 @@ awk 'NR>=10 && NR<=20' file       # 第 10-20 行
 awk '{count[$1]++} END {for (k in count) print k, count[k]}'  # 分组计数
 ```
 
-本机实战例子：
+实战例子：
 
 ```bash
 # 统计日志里各 IP 出现次数
 awk '{print $1}' access.log | sort | uniq -c | sort -rn | head
 
-# 看本机每个目录的一级条目数
+# 看每个目录的一级条目数
 ls ~/development | wc -l
 ```
 
@@ -217,7 +217,7 @@ cat -n file         # 带行号输出
 tac file            # 倒序输出（cat 反过来）
 ```
 
-This machine has **bat** (as `batcat` or `bat`), a pager with syntax highlighting and line numbers:
+This setup has **bat** (as `batcat` or `bat`), a pager with syntax highlighting and line numbers:
 
 ```bash
 bat script.py      # 高亮 + 行号 + Git 修改标记
@@ -305,13 +305,13 @@ awk 'NR>=10 && NR<=20' file       # 第 10-20 行
 awk '{count[$1]++} END {for (k in count) print k, count[k]}'  # 分组计数
 ```
 
-Practical examples on this machine:
+Practical examples in this setup:
 
 ```bash
 # 统计日志里各 IP 出现次数
 awk '{print $1}' access.log | sort | uniq -c | sort -rn | head
 
-# 看本机每个目录的一级条目数
+# 看每个目录的一级条目数
 ls ~/development | wc -l
 ```
 
@@ -331,7 +331,7 @@ uniq -c file            # 每行前加出现次数
 uniq -d file            # 只输出重复的行
 ```
 
-`sort | uniq -c | sort -rn | head` is the golden combination for counting frequencies; log analysis and file counting on this machine both rely on it.
+`sort | uniq -c | sort -rn | head` is the golden combination for counting frequencies; log analysis and file counting in this setup both rely on it.
 
 ## wc, cut, and tr
 
@@ -362,7 +362,7 @@ colordiff a b        # 带颜色（本机可装）
 
 The repository's `vidiff` shell function opens two files in Vim/Neovim diff mode: `vidiff a b`. With no file arguments, it creates two temporary empty files for a quick paste-and-compare session.
 
-**jq** processes JSON and pairs with `gh` and `curl` most often on this machine:
+**jq** processes JSON and pairs with `gh` and `curl` most often in this setup:
 
 ```bash
 echo '{"a":1}' | jq .              # 格式化
@@ -412,7 +412,7 @@ cat -n file         # 带行号输出
 tac file            # 倒序输出（cat 反过来）
 ```
 
-本機には **bat**（`batcat` または `bat`）が入っています。シンタックスハイライトと行番号付きのページャーです：
+公開設定では **bat**（`batcat` または `bat`）が入っています。シンタックスハイライトと行番号付きのページャーです：
 
 ```bash
 bat script.py      # 高亮 + 行号 + Git 修改标记
@@ -445,7 +445,7 @@ grep -A3 -B3 'p' file      # 匹配行前后各 3 行
 grep -E 'a|b' file         # 扩展正则（ERE）
 ```
 
-本機のデフォルトは **ripgrep**（`rg`）で、より速くデフォルトで `.gitignore` を尊重します：
+この設定のデフォルトは **ripgrep**（`rg`）で、より速くデフォルトで `.gitignore` を尊重します：
 
 ```bash
 rg pattern                # 递归搜当前目录
@@ -476,7 +476,7 @@ sed '/^#/d' file              # 删注释行
 sed -n '/begin/,/end/p' file  # 打印两个标记之间的内容
 ```
 
-本機には **sd** も入っています。sed の正規表現地獄の代わりに、直感的な文字列置換を提供します：
+公開設定では **sd** も入っています。sed の正規表現地獄の代わりに、直感的な文字列置換を提供します：
 
 ```bash
 sd 'old' 'new' file           # 字面替换，默认全局
@@ -500,13 +500,13 @@ awk 'NR>=10 && NR<=20' file       # 第 10-20 行
 awk '{count[$1]++} END {for (k in count) print k, count[k]}'  # 分组计数
 ```
 
-本機での実戦例：
+この設定での実戦例：
 
 ```bash
 # 统计日志里各 IP 出现次数
 awk '{print $1}' access.log | sort | uniq -c | sort -rn | head
 
-# 看本机每个目录的一级条目数
+# 看每个目录的一级条目数
 ls ~/development | wc -l
 ```
 
@@ -526,7 +526,7 @@ uniq -c file            # 每行前加出现次数
 uniq -d file            # 只输出重复的行
 ```
 
-`sort | uniq -c | sort -rn | head` は頻度集計の黄金の組み合わせで、本機のログ調査やファイル集計はすべてこれに頼っています。
+`sort | uniq -c | sort -rn | head` は頻度集計の黄金の組み合わせで、この設定のログ調査やファイル集計はすべてこれに頼っています。
 
 ## wc、cut、tr
 

@@ -8,7 +8,7 @@ tmux 本身没有会话持久化：关闭 tmux 或重启机器，所有 window�
 
 `tmux-persist` 提供手动保存/恢复：把当前 tmux 的完整状态写入磁盘，需要时再读回来。它还能记住每个 pane 里跑的是 vim 还是 Neovim，并尝试恢复编辑现场。
 
-与 continuum 的区别：persist 是**手动**，continuum 是**自动**。两者通常一起用。
+与 continuum 的区别：persist 提供手动保存/恢复，continuum 触发定时保存；本公开配置另有按会话恢复钩子。两者通常一起用。
 
 ## 加载方式
 
@@ -75,7 +75,7 @@ set -g @persist-hook-post-restore-all 'tmux list-sessions ... tmux move-window -
 | | persist | continuum |
 |---|---|---|
 | 触发 | 手动 `Prefix + Ctrl+s` | 定时自动 |
-| 恢复 | 手动 `Prefix + Ctrl+r` | 可选开机自动 |
+| 恢复 | 手动 `Prefix + Ctrl+r`；公开配置也按会话自动触发 | continuum 默认关闭启动恢复 |
 | 适合 | 明确知道要保存的时刻 | 日常无感知保护 |
 
 continuum 内部依赖 persist 的能力，所以两个都要装。
@@ -104,7 +104,7 @@ tmux itself has no session persistence: close tmux or reboot the machine and eve
 
 `tmux-persist` provides manual save/restore: it writes the complete state of the current tmux to disk and reads it back when needed. It can also remember whether vim or Neovim was running in each pane, and try to restore the editing state.
 
-The difference from continuum: persist is **manual**, continuum is **automatic**. They are usually used together.
+The difference from continuum: persist provides manual save/restore, while continuum triggers scheduled saves; this public config also has per-session restore hooks. They are usually used together.
 
 ## How it is loaded
 
@@ -171,7 +171,7 @@ The last line is a limitation: a pane running `top` comes back as a fresh `top`,
 | | persist | continuum |
 |---|---|---|
 | Trigger | Manual `Prefix + Ctrl+s` | Scheduled, automatic |
-| Restore | Manual `Prefix + Ctrl+r` | Optionally automatic at boot |
+| Restore | Manual `Prefix + Ctrl+r`; this config also restores named sessions through a hook | Continuum startup restore is off here |
 | Suited for | Moments when you know you want to save | Everyday, unobtrusive protection |
 
 continuum depends on persist's capability internally, so both must be installed.
@@ -200,7 +200,7 @@ tmux 自体にはセッションの永続化機能がありません：tmux を�
 
 `tmux-persist` は手動の保存/復元を提供します：現在の tmux の完全な状態をディスクに書き出し、必要なときに読み戻します。さらに、各 pane で vim か Neovim のどちらが動いていたかを覚えており、編集状態の復元を試みます。
 
-continuum との違いは、persist が**手動**、continuum が**自動**である点です。通常は両方を併用します。
+continuum との違いは、persist が手動の保存・復元を提供し、continuum が定期保存を発火する点です。本公開設定にはセッション単位の復元フックもあります。通常は両方を併用します。
 
 ## 読み込み方法
 
@@ -267,7 +267,7 @@ set -g @persist-hook-post-restore-all 'tmux list-sessions ... tmux move-window -
 | | persist | continuum |
 |---|---|---|
 | トリガー | 手動 `Prefix + Ctrl+s` | 定時で自動 |
-| 復元 | 手動 `Prefix + Ctrl+r` | 必要に応じて起動時に自動 |
+| 復元 | 手動 `Prefix + Ctrl+r`。この設定ではフックで名前付きセッションも復元 | continuum の起動時復元は無効 |
 | 向いている場面 | 保存したい瞬間が明確なとき | 日常の意識しない保護 |
 
 continuum は内部で persist の機能に依存するため、両方をインストールする必要があります。

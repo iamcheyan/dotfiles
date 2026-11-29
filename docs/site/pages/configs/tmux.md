@@ -169,7 +169,7 @@ run '~/.config/tmux/plugins/tpm/tpm'
 | tpm | `Prefix + I` / `U` | 插件管理器 |
 | tmux-sensible | — | 公认合理的默认值 |
 | tmux-persist | `Prefix + Ctrl+s` / `Ctrl+r` | 保存/恢复会话 |
-| tmux-continuum | 自动 | 自动保存与恢复 |
+| tmux-continuum | 自动 | 定时保存；其启动恢复关闭 |
 | tmux-yank | `y` | 复制到系统剪贴板 |
 | vim-tmux-navigator | `Ctrl+h/j/k/l` | 跨 Neovim/tmux 切换焦点 |
 | tmux-fzf | `Prefix + F` | fzf 选择 session/window/pane |
@@ -210,7 +210,7 @@ if-shell '[ -f "$HOME/.config/tmux/private-after.conf" ]' \
 | 文件 | 时机 |
 |---|---|
 | `private.conf` | 在插件声明之前，可覆盖前面的选项 |
-| `private-after.conf` | 在所有配置之后，可覆盖包括插件设置 |
+| `private-after.conf` | TPM 和持久化钩子之后、最终复制模式绑定之前 |
 
 文件不存在时静默跳过。
 
@@ -420,7 +420,7 @@ run '~/.config/tmux/plugins/tpm/tpm'
 | tpm | `Prefix + I` / `U` | Plugin manager |
 | tmux-sensible | — | Widely accepted sensible defaults |
 | tmux-persist | `Prefix + Ctrl+s` / `Ctrl+r` | Save/restore sessions |
-| tmux-continuum | Auto | Automatic saving and restoring |
+| tmux-continuum | Auto | Scheduled saves; its startup restore is off |
 | tmux-yank | `y` | Copy to the system clipboard |
 | vim-tmux-navigator | `Ctrl+h/j/k/l` | Navigate between Neovim and tmux |
 | tmux-fzf | `Prefix + F` | Select sessions/windows/panes with fzf |
@@ -461,7 +461,7 @@ Two integration points:
 | File | When |
 |---|---|
 | `private.conf` | Before plugin declarations; can override earlier options |
-| `private-after.conf` | After all configuration; can override even plugin settings |
+| `private-after.conf` | After TPM and persistence hooks, before the final copy-mode bindings |
 
 Both are silently skipped when the file does not exist.
 
@@ -667,7 +667,7 @@ run '~/.config/tmux/plugins/tpm/tpm'
 | tpm | `Prefix + I` / `U` | プラグイン管理ツール |
 | tmux-sensible | — | 広く妥当とされる既定値 |
 | tmux-persist | `Prefix + Ctrl+s` / `Ctrl+r` | セッションの保存／復元 |
-| tmux-continuum | 自動 | 自動保存と復元 |
+| tmux-continuum | 自動 | 定期保存。起動時復元は無効 |
 | tmux-yank | `y` | システムクリップボードへコピー |
 | vim-tmux-navigator | `Ctrl+h/j/k/l` | Neovim と tmux の間を移動します |
 | tmux-fzf | `Prefix + F` | fzf で session/window/pane を選択します |
@@ -708,7 +708,7 @@ if-shell '[ -f "$HOME/.config/tmux/private-after.conf" ]' \
 | ファイル | 読み込み時点 |
 |---|---|
 | `private.conf` | プラグイン宣言より前。先行する設定を上書きできます |
-| `private-after.conf` | すべての設定の後。プラグイン設定も含めて上書きできます |
+| `private-after.conf` | TPM と永続化フックの後、最終コピーモード設定の前 |
 
 ファイルがない場合は何も表示せずに読み込みを省略します。
 

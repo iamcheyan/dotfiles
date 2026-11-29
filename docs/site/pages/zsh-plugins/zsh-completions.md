@@ -33,9 +33,9 @@ Zsh 的补全系统是这样工作的：
 compinit
   ├── 扫描 $fpath 里所有以 _ 开头的文件
   ├── 读取每个文件的 #compdef 声明
-  └── 生成 ~/.zcompdump 缓存
+  └── 将 dump 写入 `${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump`
 
-之后加载的补全定义 → 不会自动进入缓存 → 需要 rehash 或重启
+之后加载的补全定义不会自动进入 dump；Carapace 与 zsh-abbr 会在后面显式注册补全。
 ```
 
 所以补全定义必须**先**进 `$fpath`，**再**运行 `compinit`。
@@ -104,7 +104,9 @@ ls ~/.zinit/plugins/zsh-users---zsh-completions/src/ | grep -i docker
 有文件但补全不生效，多半是 `zcompdump` 过期：
 
 ```bash
-rm -f ~/.zcompdump*
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+mkdir -p "$cache"
+rm -f -- "$cache/zcompdump" "$cache/zcompdump.zwc"
 exec zsh
 ```
 
@@ -151,9 +153,9 @@ Zsh's completion system works like this:
 compinit
   ├── 扫描 $fpath 里所有以 _ 开头的文件
   ├── 读取每个文件的 #compdef 声明
-  └── 生成 ~/.zcompdump 缓存
+  └── 将 dump 写入 `${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump`
 
-之后加载的补全定义 → 不会自动进入缓存 → 需要 rehash 或重启
+之后加载的补全定义不会自动进入 dump；Carapace 与 zsh-abbr 会在后面显式注册补全。
 ```
 
 So completion definitions must enter `$fpath` **before** `compinit` runs.
@@ -222,7 +224,9 @@ ls ~/.zinit/plugins/zsh-users---zsh-completions/src/ | grep -i docker
 If the file exists but completion does not work, the `zcompdump` is most likely stale:
 
 ```bash
-rm -f ~/.zcompdump*
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+mkdir -p "$cache"
+rm -f -- "$cache/zcompdump" "$cache/zcompdump.zwc"
 exec zsh
 ```
 
@@ -269,9 +273,9 @@ Zsh の補完システムは次のように動作します：
 compinit
   ├── 扫描 $fpath 里所有以 _ 开头的文件
   ├── 读取每个文件的 #compdef 声明
-  └── 生成 ~/.zcompdump 缓存
+  └── 将 dump 写入 `${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump`
 
-之后加载的补全定义 → 不会自动进入缓存 → 需要 rehash 或重启
+之后加载的补全定义不会自动进入 dump；Carapace 与 zsh-abbr 会在后面显式注册补全。
 ```
 
 したがって補完定義は、`compinit` を実行する**前に** `$fpath` に入っている必要があります。
@@ -340,7 +344,9 @@ ls ~/.zinit/plugins/zsh-users---zsh-completions/src/ | grep -i docker
 ファイルはあるのに補完が効かない場合は、たいてい `zcompdump` が古くなっています：
 
 ```bash
-rm -f ~/.zcompdump*
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+mkdir -p "$cache"
+rm -f -- "$cache/zcompdump" "$cache/zcompdump.zwc"
 exec zsh
 ```
 

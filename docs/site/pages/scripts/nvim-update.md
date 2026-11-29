@@ -39,11 +39,7 @@ bash ~/dotfiles/scripts/update_nvim.sh
 ~/.local/bin/nvim -> ~/.local/opt/neovim/0.12.5/bin/nvim
 ```
 
-**旧版本保留**，所以回退只需要改软链接：
-
-```bash
-ln -sf ~/.local/opt/neovim/0.11.4/bin/nvim ~/.local/bin/nvim
-```
+**旧版本保留**，可按下文核对链接归属和旧版本兼容性后手动回退。
 
 ## 完整流程
 
@@ -221,11 +217,7 @@ bash scripts/tests/nvim_update_test.sh
 
 ## 回退
 
-```bash
-ls ~/.local/opt/neovim/
-ln -sf ~/.local/opt/neovim/0.11.4/bin/nvim ~/.local/bin/nvim
-nvim --version
-```
+先用 `readlink "$HOME/.local/bin/nvim"` 确认这是更新器管理的链接。选择 `~/.local/opt/neovim/` 下已保留、可运行并满足配置要求（当前 Neovim 0.12+）的旧版，将链接指回它的 `bin/nvim`，再用 `command -v nvim` 和 `nvim --version` 核对。不覆盖普通文件或其他工具管理的链接。更新器不会自动回退。
 
 ## 排错
 
@@ -324,6 +316,8 @@ The test uses a local fixture to simulate the GitHub API and does not download r
 
 ## Rollback
 
+Use `readlink "$HOME/.local/bin/nvim"` to confirm the updater manages the link. Pick a retained release under `~/.local/opt/neovim/` that runs and meets your config's minimum (currently Neovim 0.12+). Point the link back to that release's `bin/nvim`, then verify with `command -v nvim` and `nvim --version`. Do not overwrite a regular file or a link managed by another tool. The updater does not roll back automatically.
+
 ## Troubleshooting
 
 **`Refusing to replace non-symlink file`**: `~/.local/bin/nvim` is a regular file. Move it out of the way first.
@@ -420,6 +414,8 @@ digest が一致しなければインストールを中止します。改ざん�
 - エイリアスによる引数の正しい引き渡し
 
 ## ロールバック
+
+`readlink "$HOME/.local/bin/nvim"` で更新スクリプト管理下のリンクか確認します。`~/.local/opt/neovim/` に残る旧版から、正常に動作し設定の最低要件（現在 Neovim 0.12 以降）を満たすものを選び、その `bin/nvim` にリンクを戻します。`command -v nvim` と `nvim --version` で確認します。通常ファイルや他のツールが管理するリンクは上書きしません。自動ロールバックはありません。
 
 ## トラブルシューティング
 

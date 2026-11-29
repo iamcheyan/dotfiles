@@ -24,7 +24,6 @@
 | `config/vifm/vifmrc` | `~/.config/vifm/vifmrc` | Vifm 主配置 |
 | `config/vifm/colors` | `~/.config/vifm/colors` | Vifm 配色 |
 | `config/vifm/scripts` | `~/.config/vifm/scripts` | Vifm 脚本 |
-| `scripts/sync-webapps.py` | `~/.local/bin/sync-webapps` | Web App 同步脚本 |
 
 ## 未列入映射的配置
 
@@ -73,11 +72,7 @@ $HOME/dotfiles/config/nvim:$HOME/.config/nvim	# Neovim 配置文件
 
 ## 验证映射
 
-```bash
-bash ~/dotfiles/dotlink/dotlink list
-```
-
-它会展开所有规则并打印，不修改文件。用这个确认「到底会链接什么」。
+`dotlink` 当前只接受 `link`、`backups`、`backups_by_path` 或无参数；不存在只读的 `list` 或 `--dry-run` 模式。需要检查规则时，直接阅读 `dotlinkrc`，并在临时 HOME 中运行测试，不要把验证命令误当成预览。
 
 ## 添加新映射
 
@@ -87,11 +82,10 @@ bash ~/dotfiles/dotlink/dotlink list
 $HOME/dotfiles/config/newtool:$HOME/.config/newtool   # 新工具配置
 ```
 
-然后：
+然后直接执行：
 
 ```bash
-bash ~/dotfiles/dotlink/dotlink list    # 先看
-bash ~/dotfiles/dotlink/dotlink link    # 再执行
+bash ~/dotfiles/dotlink/dotlink link
 ```
 
 ## 排错
@@ -132,7 +126,6 @@ The `[link]` section of `dotlink/dotlinkrc`:
 | `config/vifm/vifmrc` | `~/.config/vifm/vifmrc` | Vifm main configuration |
 | `config/vifm/colors` | `~/.config/vifm/colors` | Vifm colors |
 | `config/vifm/scripts` | `~/.config/vifm/scripts` | Vifm scripts |
-| `scripts/sync-webapps.py` | `~/.local/bin/sync-webapps` | Web App sync script |
 
 ## Configurations Not in the Mapping
 
@@ -181,11 +174,7 @@ The actual link target may not be `config/nvim`: when `dotlink` detects `~/nvim`
 
 ## Verifying Mappings
 
-```bash
-bash ~/dotfiles/dotlink/dotlink list
-```
-
-It expands and prints all rules without modifying any files. Use it to confirm "exactly what will be linked".
+`dotlink` currently accepts only `link`, `backups`, `backups_by_path`, or no argument; it has no read-only `list` or `--dry-run` preview. Read `dotlinkrc` to inspect rules, and use a temporary HOME for tests.
 
 ## Adding a New Mapping
 
@@ -195,11 +184,10 @@ It expands and prints all rules without modifying any files. Use it to confirm "
 $HOME/dotfiles/config/newtool:$HOME/.config/newtool   # 新工具配置
 ```
 
-Then:
+Then run the supported linking command:
 
 ```bash
-bash ~/dotfiles/dotlink/dotlink list    # 先看
-bash ~/dotfiles/dotlink/dotlink link    # 再执行
+bash ~/dotfiles/dotlink/dotlink link
 ```
 
 ## Troubleshooting
@@ -240,7 +228,6 @@ bash ~/dotfiles/dotlink/dotlink link    # 再执行
 | `config/vifm/vifmrc` | `~/.config/vifm/vifmrc` | Vifm のメイン設定 |
 | `config/vifm/colors` | `~/.config/vifm/colors` | Vifm の配色 |
 | `config/vifm/scripts` | `~/.config/vifm/scripts` | Vifm のスクリプト |
-| `scripts/sync-webapps.py` | `~/.local/bin/sync-webapps` | Web App 同期スクリプト |
 
 ## マッピングに含まれていない設定
 
@@ -289,11 +276,7 @@ $HOME/dotfiles/config/nvim:$HOME/.config/nvim	# Neovim 配置文件
 
 ## マッピングの検証
 
-```bash
-bash ~/dotfiles/dotlink/dotlink list
-```
-
-ファイルを変更せずに、すべてのルールを展開して表示します。「実際に何がリンクされるのか」の確認に使えます。
+`dotlink` が現在受け付けるのは `link`、`backups`、`backups_by_path`、引数なしだけです。読み取り専用の `list` や `--dry-run` はありません。規則は `dotlinkrc` を読み、検証は一時 HOME で行ってください。
 
 ## 新しいマッピングの追加
 
@@ -303,11 +286,10 @@ bash ~/dotfiles/dotlink/dotlink list
 $HOME/dotfiles/config/newtool:$HOME/.config/newtool   # 新工具配置
 ```
 
-次に：
+次に、対応しているリンク操作を実行します：
 
 ```bash
-bash ~/dotfiles/dotlink/dotlink list    # 先看
-bash ~/dotfiles/dotlink/dotlink link    # 再执行
+bash ~/dotfiles/dotlink/dotlink link
 ```
 
 ## トラブルシューティング

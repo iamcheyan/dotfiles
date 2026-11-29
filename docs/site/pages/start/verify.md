@@ -1,291 +1,117 @@
-> 摘要：安装完成后逐项核对命令、软链接、Neovim 版本和 shell 集成是否真的生效。
+> 摘要：核对实际加载的 Zsh、配置链接、Neovim 和可选工具。
 
 # 安装后核对
 
-## 为什么需要这一步
-
-`init.sh` 采用 best-effort 策略：单步失败只打印 warning 并继续。所以「脚本跑完了」不等于「环境可用」。下面的检查按依赖层级排列，从底层往上查。
-
-## 第一层：命令是否存在
+## 核对部署链接
 
 ```bash
-command -v zsh git curl
-command -v fzf fd rg
-command -v eza bat zoxide atuin
-command -v nvim tmux
+ls -ld ~/.zshrc ~/.vimrc ~/.config/nvim ~/.config/starship.toml
+readlink ~/.config/nvim
 ```
 
-预期结果：每条都打印一个绝对路径。打印不出来说明该工具没装上，或者不在 PATH。
+将结果与 `dotlink/dotlinkrc` 对照。`~/.config/nvim` 通常链接到 `~/dotfiles/config/nvim`，满足条件时也会链接到独立的 `~/nvim`。若使用子模块，检查 `git -C "$HOME/dotfiles" submodule status -- config/nvim` 和 `config/nvim/init.lua`。发现异常时先诊断来源，别直接重跑整套安装；见 [dotlink](../scripts/dotlink.html)。
 
-`eza` 和 `bat` 是可选的：`aliases.conf` 里用 `command -v eza` 做了判断，没有 eza 时 `l`/`ll`/`la` 别名根本不会定义，也不会报错。
+## 在新的交互式 Zsh 中检查
 
-## 第二层：软链接指向哪里
-
-```bash
-ls -l ~/.zshrc ~/.vimrc ~/.config/nvim ~/.config/starship.toml
-```
-
-每个都应该是 `->` 指向 `~/dotfiles/...` 的软链接。如果 `~/.zshrc` 还是普通文件，说明 dotlink 没跑成功，或者它被跳过了。
-
-逐个核对全部映射：
-
-```bash
-sed -n '/^\[link\]/,$p' ~/dotfiles/dotlink/dotlinkrc
-```
-
-## 第三层：Neovim 版本
-
-```bash
-nvim --version | head -1
-```
-
-必须是 `NVIM v0.12.x` 或更高。低于 0.12 时 Treesitter 的 main 分支和部分插件会失败。
-
-如果 `command -v nvim` 指向 `/usr/bin/nvim` 而系统版本过旧：
-
-```bash
-ls -l ~/.local/bin/nvim
-```
-
-正常情况这是指向 `~/.local/opt/neovim/<version>/bin/nvim` 的软链接。如果它指向了系统路径，用 `nvim-update` 重新建立用户级安装。
-
-## 第四层：Zinit 是否正常
-
-```bash
+```zsh
+print -r -- "$ZSH_VERSION"
+for cmd in git curl fzf fd fdfind rg eza bat zoxide atuin nvim tmux; do
+  command -v "$cmd" || print -r -- "Not found: $cmd"
+done
+type f ffd ra lfm v vssh
 zinit list
-```
-
-应该列出已安装的插件和工具。空列表通常意味着 zinit 本体没装好，或者 `zshrc` 没被加载。
-
-## 第五层：shell 集成
-
-```bash
-echo $SHELL
-echo $FZF_DEFAULT_COMMAND
-type f ffd ra v vssh
+print -r -- "$FZF_DEFAULT_COMMAND"
 bindkey '^R'
 ```
 
-- `$SHELL` 应为 zsh 的路径。
-- `$FZF_DEFAULT_COMMAND` 应以 `fd` 或 `fdfind` 开头。
-- `type` 应把每个函数显示为 `function`。
-- `bindkey '^R'` 显示当前 Ctrl+R 绑定，用于确认是 fzf 还是 Atuin 接管。
+`$ZSH_VERSION` 确认当前运行的是 Zsh；`$SHELL` 则可能仍是原登录 shell。Debian/Ubuntu 的 `fd` 可能叫 `fdfind`；两者都没有时，fzf 使用 `find`。`vssh` 是别名，`ffd` 有 `noglob` 别名。`eza`、`bat` 等可选命令不是启动条件；Ranger 不会自动安装，即使 `ra` 已定义。
 
-## 第六层：实际用一次
+## 核对 Neovim
 
 ```bash
-f            # 应弹出文件选择器
-z dotfiles   # 应跳转到仓库
-nvim         # 应进入配置好的界面，而不是裸 Neovim
+command -v nvim
+nvim --version | head -n 1
+tree-sitter --version
 ```
 
-如果 `nvim` 打开后没有插件界面，多半是 `~/.config/nvim` 链接到了空目录（子模块没初始化）。
-
-## 常见失败与对应原因
-
-| 现象 | 原因 |
-|---|---|
-| `command not found: zsh` | 第 2 步失败，或没重新登录 |
-| `~/.zshrc` 是普通文件 | dotlink 未执行或执行失败 |
-| `nvim` 版本低于 0.12 | 用户级安装没建立，走了系统包 |
-| `zinit list` 为空 | zinit 目录缺失或 `zshrc` 未加载 |
-| `f` 未定义 | `plugins/fzf/fzf.zsh` 未加载，检查 `zshrc` |
-| `~/.config/nvim` 为空 | 子模块未初始化 |
-
-逐项修好后重新 `exec zsh`，再从第一层核对。
+当前配置需要 Neovim 0.12+，Treesitter 需要 Tree-sitter CLI 0.26.1+。轻量模式不安装编辑器，但仍部署配置。首次打开 Neovim 时让 lazy.nvim 完成安装，再用 `:checkhealth` 排查。若实际运行的是较旧的二进制，检查 PATH 和安装管理方式；不要覆盖不属于 [nvim-update](../scripts/nvim-update.html) 的链接。
 
 <!-- lang:en -->
 
-> 摘要：After installation, verify layer by layer that commands, symlinks, the Neovim version and shell integration actually work.
+> Summary: Verify the active Zsh, deployed links, Neovim, and optional tools.
 
 # Post-install verification
 
-## Why this matters
-
-`init.sh` is best-effort: a failed step prints a warning and the run continues. "The script finished" therefore does not mean "the environment works". The checks below are ordered by dependency, bottom up.
-
-## Layer 1: do the commands exist
+## Check deployed links
 
 ```bash
-command -v zsh git curl
-command -v fzf fd rg
-command -v eza bat zoxide atuin
-command -v nvim tmux
+ls -ld ~/.zshrc ~/.vimrc ~/.config/nvim ~/.config/starship.toml
+readlink ~/.config/nvim
 ```
 
-Expected: every line prints an absolute path. A missing line means the tool is not installed or not on PATH.
+Compare the results with `dotlink/dotlinkrc`. `~/.config/nvim` normally points to `~/dotfiles/config/nvim` but may point to a qualifying standalone `~/nvim` checkout. For the submodule, check `git -C "$HOME/dotfiles" submodule status -- config/nvim` and that `config/nvim/init.lua` is present. Diagnose unexpected targets before rerunning installers; see [dotlink](../scripts/dotlink.html).
 
-`eza` and `bat` are optional: `aliases.conf` guards with `command -v eza`, so without eza the `l`/`ll`/`la` aliases are simply never defined — no errors.
+## Check in a new interactive Zsh
 
-## Layer 2: where the symlinks point
-
-```bash
-ls -l ~/.zshrc ~/.vimrc ~/.config/nvim ~/.config/starship.toml
-```
-
-Each should be a symlink (`->`) into `~/dotfiles/...`. A plain-file `~/.zshrc` means dotlink did not run or was skipped.
-
-Check the whole mapping list:
-
-```bash
-sed -n '/^\[link\]/,$p' ~/dotfiles/dotlink/dotlinkrc
-```
-
-## Layer 3: the Neovim version
-
-```bash
-nvim --version | head -1
-```
-
-Must be `NVIM v0.12.x` or newer. Below 0.12, Treesitter's main branch and several plugins fail.
-
-If `command -v nvim` resolves to `/usr/bin/nvim` and the system version is too old:
-
-```bash
-ls -l ~/.local/bin/nvim
-```
-
-Normally this is a symlink into `~/.local/opt/neovim/<version>/bin/nvim`. If it points at a system path instead, rebuild the user-level install with `nvim-update`.
-
-## Layer 4: is Zinit alive
-
-```bash
+```zsh
+print -r -- "$ZSH_VERSION"
+for cmd in git curl fzf fd fdfind rg eza bat zoxide atuin nvim tmux; do
+  command -v "$cmd" || print -r -- "Not found: $cmd"
+done
+type f ffd ra lfm v vssh
 zinit list
-```
-
-Should list installed plugins and tools. An empty list usually means zinit itself is missing or `zshrc` never loaded.
-
-## Layer 5: shell integration
-
-```bash
-echo $SHELL
-echo $FZF_DEFAULT_COMMAND
-type f ffd ra v vssh
+print -r -- "$FZF_DEFAULT_COMMAND"
 bindkey '^R'
 ```
 
-- `$SHELL` should be the zsh path.
-- `$FZF_DEFAULT_COMMAND` should start with `fd` or `fdfind`.
-- `type` should report each name as a `function`.
-- `bindkey '^R'` shows what owns Ctrl+R now — fzf or Atuin.
+`$ZSH_VERSION` verifies the running shell; `$SHELL` may still name the old login shell. On Debian/Ubuntu, `fd` may be named `fdfind`; without either, the fzf file command falls back to `find`. `vssh` is an alias and `ffd` has a `noglob` alias. Optional tools such as `eza` and `bat` are not required for startup. Ranger is not automatically installed, even if `ra` is defined.
 
-## Layer 6: actually use it
+## Check Neovim
 
 ```bash
-f            # should open the file picker
-z dotfiles   # should jump to the repository
-nvim         # should open the configured UI, not bare Neovim
+command -v nvim
+nvim --version | head -n 1
+tree-sitter --version
 ```
 
-If `nvim` opens without the plugin UI, `~/.config/nvim` most likely links to an empty directory (submodule not initialized).
-
-## Common failures and causes
-
-| Symptom | Cause |
-|---|---|
-| `command not found: zsh` | step 2 failed, or you did not re-login |
-| `~/.zshrc` is a plain file | dotlink not run or failed |
-| `nvim` older than 0.12 | user-level install missing, system package used |
-| `zinit list` empty | zinit directory missing or `zshrc` not loaded |
-| `f` undefined | `plugins/fzf/fzf.zsh` not loaded; check `zshrc` |
-| `~/.config/nvim` empty | submodule not initialized |
-
-Fix item by item, `exec zsh` again, then re-verify from layer 1.
+The current configuration requires Neovim 0.12+ and Treesitter needs Tree-sitter CLI 0.26.1+. Minimal mode still deploys the config but skips the editor installer. Let lazy.nvim finish on first launch, then use `:checkhealth` to diagnose problems. If an older binary wins on PATH, check its installation owner; do not overwrite a link that [nvim-update](../scripts/nvim-update.html) does not manage.
 
 <!-- lang:ja -->
 
-> 摘要：インストール後、コマンド・シンボリックリンク・Neovim バージョン・シェル統合が本当に動くかを段階的に確認する。
+> 要約：実行中の Zsh、設定リンク、Neovim、オプションのツールを確認する。
 
 # インストール後の確認
 
-## なぜ必要か
-
-`init.sh` はベストエフォート方式で、失敗したステップは warning を出して続行します。つまり「スクリプトが終わった」は「環境が使える」を意味しません。以下の確認は依存の下から上へ順に並んでいます。
-
-## 第 1 層：コマンドの存在
+## 作成されたリンク
 
 ```bash
-command -v zsh git curl
-command -v fzf fd rg
-command -v eza bat zoxide atuin
-command -v nvim tmux
+ls -ld ~/.zshrc ~/.vimrc ~/.config/nvim ~/.config/starship.toml
+readlink ~/.config/nvim
 ```
 
-期待値：各行が絶対パスを 1 つ表示。表示されなければ未インストールか PATH 外です。
+`dotlink/dotlinkrc` と照合します。`~/.config/nvim` は通常 `~/dotfiles/config/nvim` を指しますが、条件を満たす場合は独立した `~/nvim` を指します。サブモジュールを使う場合は `git -C "$HOME/dotfiles" submodule status -- config/nvim` と `config/nvim/init.lua` の有無を確認します。リンク先が想定と違う場合は、インストールを繰り返す前に原因を確認してください。[dotlink](../scripts/dotlink.html) を参照してください。
 
-`eza` と `bat` は任意です。`aliases.conf` は `command -v eza` で判定しており、eza がなければ `l`/`ll`/`la` エイリアスは定義されず、エラーも出ません。
+## 新しい対話型 Zsh で確認
 
-## 第 2 層：シンボリックリンクの向き
-
-```bash
-ls -l ~/.zshrc ~/.vimrc ~/.config/nvim ~/.config/starship.toml
-```
-
-すべて `->` で `~/dotfiles/...` を指すシンボリックリンクであるべきです。`~/.zshrc` が通常ファイルのままなら、dotlink が実行されていないか失敗しています。
-
-マッピング全体を確認するには：
-
-```bash
-sed -n '/^\[link\]/,$p' ~/dotfiles/dotlink/dotlinkrc
-```
-
-## 第 3 層：Neovim のバージョン
-
-```bash
-nvim --version | head -1
-```
-
-`NVIM v0.12.x` 以上が必須です。0.12 未満では Treesitter の main ブランチと一部プラグインが失敗します。
-
-`command -v nvim` が `/usr/bin/nvim` を指し、システム版が古い場合：
-
-```bash
-ls -l ~/.local/bin/nvim
-```
-
-本来は `~/.local/opt/neovim/<version>/bin/nvim` へのシンボリックリンクです。システムパスを指しているなら `nvim-update` でユーザー級インストールを作り直します。
-
-## 第 4 層：Zinit の状態
-
-```bash
+```zsh
+print -r -- "$ZSH_VERSION"
+for cmd in git curl fzf fd fdfind rg eza bat zoxide atuin nvim tmux; do
+  command -v "$cmd" || print -r -- "Not found: $cmd"
+done
+type f ffd ra lfm v vssh
 zinit list
-```
-
-インストール済みのプラグインとツールが列挙されるはずです。空リストは大抵、zinit 本体が無いか `zshrc` が読み込まれていないことを意味します。
-
-## 第 5 層：シェル統合
-
-```bash
-echo $SHELL
-echo $FZF_DEFAULT_COMMAND
-type f ffd ra v vssh
+print -r -- "$FZF_DEFAULT_COMMAND"
 bindkey '^R'
 ```
 
-- `$SHELL` は zsh のパスであるべき。
-- `$FZF_DEFAULT_COMMAND` は `fd` か `fdfind` で始まるべき。
-- `type` は各名前を `function` と報告するべき。
-- `bindkey '^R'` は Ctrl+R の現在の持ち主（fzf か Atuin）を確認するためのもの。
+`$ZSH_VERSION` で実行中のシェルを確認します。`$SHELL` は元のログインシェルを指している場合があります。Debian/Ubuntu では `fd` が `fdfind` の場合があります。どちらもなければ fzf のファイル検索は `find` にフォールバックします。`vssh` はエイリアス、`ffd` には `noglob` エイリアスがあります。`eza` や `bat` は起動に必須ではありません。`ra` が定義されていても Ranger は自動導入されません。
 
-## 第 6 層：実際に使ってみる
+## Neovim の確認
 
 ```bash
-f            # ファイルピッカーが開くはず
-z dotfiles   # リポジトリへジャンプするはず
-nvim         # 裸の Neovim ではなく設定済み UI が開くはず
+command -v nvim
+nvim --version | head -n 1
+tree-sitter --version
 ```
 
-`nvim` を開いてプラグイン UI が出ないなら、`~/.config/nvim` が空ディレクトリ（サブモジュール未初期化）にリンクしている可能性が高いです。
-
-## よくある失敗と原因
-
-| 症状 | 原因 |
-|---|---|
-| `command not found: zsh` | ステップ 2 の失敗、または再ログイン未実施 |
-| `~/.zshrc` が通常ファイル | dotlink 未実行または失敗 |
-| `nvim` が 0.12 未満 | ユーザー級インストール未構築、システムパッケージを使用 |
-| `zinit list` が空 | zinit ディレクトリ欠落または `zshrc` 未読み込み |
-| `f` が未定義 | `plugins/fzf/fzf.zsh` 未読み込み。`zshrc` を確認 |
-| `~/.config/nvim` が空 | サブモジュール未初期化 |
-
-1 つずつ直し、再度 `exec zsh` してから第 1 層から確認し直します。
+現在の設定には Neovim 0.12 以降、Treesitter には Tree-sitter CLI 0.26.1 以降が必要です。軽量モードでは設定を配置しますが、本体の導入は省略します。初回起動時は lazy.nvim の導入が完了してから `:checkhealth` を使います。古い実行ファイルが優先される場合は PATH と管理元を確認し、[nvim-update](../scripts/nvim-update.html) の管理外のリンクを上書きしないでください。

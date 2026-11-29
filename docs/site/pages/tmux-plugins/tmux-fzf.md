@@ -70,8 +70,8 @@ tmux-fzf 支持通过配置定义自己的条目：
 
 ```tmux
 set -g @tmux-fzf-custom "\
-  edit config<=>tmux new-window -n config '\$EDITOR ~/.tmux.conf' \
-  reload<=>tmux source-file ~/.tmux.conf"
+  edit config<=>tmux new-window -n config '\$EDITOR ~/.config/tmux/tmux.conf' \
+  reload<=>tmux source-file ~/.config/tmux/tmux.conf"
 ```
 
 `<=>` 分隔显示名和要执行的命令。
@@ -180,8 +180,8 @@ tmux-fzf supports defining your own entries via configuration:
 
 ```tmux
 set -g @tmux-fzf-custom "\
-  edit config<=>tmux new-window -n config '\$EDITOR ~/.tmux.conf' \
-  reload<=>tmux source-file ~/.tmux.conf"
+  edit config<=>tmux new-window -n config '\$EDITOR ~/.config/tmux/tmux.conf' \
+  reload<=>tmux source-file ~/.config/tmux/tmux.conf"
 ```
 
 `<=>` separates the display name from the command to run.
@@ -290,8 +290,8 @@ tmux-fzf は設定によって独自のエントリを定義できます：
 
 ```tmux
 set -g @tmux-fzf-custom "\
-  edit config<=>tmux new-window -n config '\$EDITOR ~/.tmux.conf' \
-  reload<=>tmux source-file ~/.tmux.conf"
+  edit config<=>tmux new-window -n config '\$EDITOR ~/.config/tmux/tmux.conf' \
+  reload<=>tmux source-file ~/.config/tmux/tmux.conf"
 ```
 
 `<=>` が表示名と実行するコマンドを区切ります。

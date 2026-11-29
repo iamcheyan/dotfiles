@@ -55,14 +55,16 @@ bash ~/dotfiles/init.sh --repair
 ### 补全缓存过期
 
 ```bash
-rm -f ~/.zcompdump*
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+mkdir -p "$cache"
+rm -f -- "$cache/zcompdump" "$cache/zcompdump.zwc"
 exec zsh
 ```
 
 ### 函数没定义
 
 ```bash
-type f ffd ra v vssh zz
+type f ffd ra v vssh
 ```
 
 `type` 会明确告诉你它是函数、别名、还是找不到。
@@ -204,14 +206,16 @@ bash ~/dotfiles/init.sh --repair
 ### Stale completion cache
 
 ```bash
-rm -f ~/.zcompdump*
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+mkdir -p "$cache"
+rm -f -- "$cache/zcompdump" "$cache/zcompdump.zwc"
 exec zsh
 ```
 
 ### Functions not defined
 
 ```bash
-type f ffd ra v vssh zz
+type f ffd ra v vssh
 ```
 
 `type` tells you clearly whether it's a function, an alias, or not found.
@@ -353,14 +357,16 @@ bash ~/dotfiles/init.sh --repair
 ### 補完キャッシュの期限切れ
 
 ```bash
-rm -f ~/.zcompdump*
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+mkdir -p "$cache"
+rm -f -- "$cache/zcompdump" "$cache/zcompdump.zwc"
 exec zsh
 ```
 
 ### 関数が未定義
 
 ```bash
-type f ffd ra v vssh zz
+type f ffd ra v vssh
 ```
 
 `type` はそれが関数か、エイリアスか、見つからないのかを明確に教えてくれます。

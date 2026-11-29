@@ -15,7 +15,6 @@ config/lf/ -> ~/.config/lf/
 ```
 
 ```bash
-bash ~/dotfiles/dotlink/dotlink list
 bash ~/dotfiles/dotlink/dotlink link
 ```
 
@@ -99,7 +98,6 @@ config/lf/ -> ~/.config/lf/
 ```
 
 ```bash
-bash ~/dotfiles/dotlink/dotlink list
 bash ~/dotfiles/dotlink/dotlink link
 ```
 
@@ -183,7 +181,6 @@ config/lf/ -> ~/.config/lf/
 ```
 
 ```bash
-bash ~/dotfiles/dotlink/dotlink list
 bash ~/dotfiles/dotlink/dotlink link
 ```
 

@@ -11,7 +11,7 @@
 | TPM | 插件管理器本体 | [TPM](tpm.html) |
 | tmux-sensible | 补上公认合理的默认值 | [sensible](sensible.html) |
 | tmux-persist | 手动保存 / 恢复会话 | [persist](persist.html) |
-| tmux-continuum | 自动保存、自动恢复 | [continuum](continuum.html) |
+| tmux-continuum | 定时保存；启动恢复关闭 | [continuum](continuum.html) |
 | tmux-yank | 复制到系统剪贴板 | [yank](yank.html) |
 | vim-tmux-navigator | `Ctrl+h/j/k/l` 跨 Neovim 与 pane | [vim-navigator](vim-navigator.html) |
 | tmux-fzf | fzf 查找 session / window / pane | [tmux-fzf](tmux-fzf.html) |
@@ -46,14 +46,14 @@ tmux
 | `@persist-strategy-nvim` | `session` | 保存时记录 nvim 状态 |
 | `@persist-hook-post-restore-all` | 重编号命令 | 恢复后统一窗口编号 |
 
-没有为 yank、fzf、continuum 设置额外选项，都用上游默认值。
+`restore.conf` 配置定时保存，`restore-hooks.conf` 添加按会话保存和恢复的公开钩子。复制模式最终绑定到公开的剪贴板脚本；tmux-fzf 沿用上游键位。
 
 ## 更新与清理
 
 | 键 | 作用 |
 |---|---|
-| `Prefix + I` | 安装 / 更新 |
-| `Prefix + U` | 更新（部分版本） |
+| `Prefix + I` | 安装缺少的插件 |
+| `Prefix + U` | 更新已安装的插件 |
 | `Prefix + Alt+u` | 卸载未在配置里声明的插件 |
 
 具体见 [TPM](tpm.html)。
@@ -72,7 +72,7 @@ if-shell '[ -f "$HOME/.config/tmux/private-after.conf" ]' \
 | 文件 | 时机 |
 |---|---|
 | `private.conf` | 插件声明之前，可覆盖前面的选项 |
-| `private-after.conf` | 全部配置之后，可覆盖插件设置 |
+| `private-after.conf` | TPM 和持久化钩子之后、最终复制模式绑定之前 |
 
 文件不存在时静默跳过。这是公开配置不含私有内容、但允许本机追加的机制。
 
@@ -101,7 +101,7 @@ echo $TMUX_PLUGIN_MANAGER_PATH      # 路径对不对（在 tmux 里执行）
 | TPM | The plugin manager itself | [TPM](tpm.html) |
 | tmux-sensible | Adds widely accepted sensible defaults | [sensible](sensible.html) |
 | tmux-persist | Manually save / restore sessions | [persist](persist.html) |
-| tmux-continuum | Auto-save, auto-restore | [continuum](continuum.html) |
+| tmux-continuum | Scheduled saves; startup restore is disabled | [continuum](continuum.html) |
 | tmux-yank | Copy to the system clipboard | [yank](yank.html) |
 | vim-tmux-navigator | `Ctrl+h/j/k/l` across Neovim and panes | [vim-navigator](vim-navigator.html) |
 | tmux-fzf | fzf for finding session / window / pane | [tmux-fzf](tmux-fzf.html) |
@@ -136,13 +136,13 @@ tmux
 | `@persist-strategy-nvim` | `session` | Records nvim state on save |
 | `@persist-hook-post-restore-all` | Renumber command | Unifies window numbers after restore |
 
-No extra options are set for yank, fzf, or continuum; all use upstream defaults.
+`restore.conf` configures scheduled saves; `restore-hooks.conf` adds public save and per-session restore hooks. The final copy-mode bindings use the public clipboard helper. tmux-fzf uses its upstream binding.
 
 ## Updating and cleaning
 
 | Key | Effect |
 |---|---|
-| `Prefix + I` | Install / update |
+| `Prefix + I` | Install missing plugins |
 | `Prefix + U` | Update (some versions) |
 | `Prefix + Alt+u` | Uninstall plugins not declared in the config |
 
@@ -162,7 +162,7 @@ if-shell '[ -f "$HOME/.config/tmux/private-after.conf" ]' \
 | File | Timing |
 |---|---|
 | `private.conf` | Before the plugin declarations; can override earlier options |
-| `private-after.conf` | After the entire config; can override plugin settings |
+| `private-after.conf` | After TPM and persistence hooks, before the final copy-mode bindings |
 
 Missing files are silently skipped. This is the mechanism that keeps the public config free of private content while allowing local additions.
 
@@ -191,7 +191,7 @@ echo $TMUX_PLUGIN_MANAGER_PATH      # 路径对不对（在 tmux 里执行）
 | TPM | プラグインマネージャ本体 | [TPM](tpm.html) |
 | tmux-sensible | 広く合意された妥当なデフォルト値を補う | [sensible](sensible.html) |
 | tmux-persist | セッションの手動保存 / 復元 | [persist](persist.html) |
-| tmux-continuum | 自動保存・自動復元 | [continuum](continuum.html) |
+| tmux-continuum | 定期保存。起動時復元は無効 | [continuum](continuum.html) |
 | tmux-yank | システムクリップボードへのコピー | [yank](yank.html) |
 | vim-tmux-navigator | `Ctrl+h/j/k/l` を Neovim と pane の間で共有 | [vim-navigator](vim-navigator.html) |
 | tmux-fzf | fzf で session / window / pane を探す | [tmux-fzf](tmux-fzf.html) |
@@ -226,14 +226,14 @@ tmux
 | `@persist-strategy-nvim` | `session` | 保存時に nvim の状態を記録 |
 | `@persist-hook-post-restore-all` | リナンバリングコマンド | 復元後にウィンドウ番号を統一 |
 
-yank・fzf・continuum には追加のオプションを設定しておらず、すべて上流のデフォルト値を使います。
+`restore.conf` は定期保存を設定し、`restore-hooks.conf` は公開の保存フックとセッション単位の復元フックを追加します。コピーモードには最終的に公開クリップボードスクリプトが割り当てられ、tmux-fzf は上流のキーを使います。
 
 ## 更新とクリーンアップ
 
 | キー | 役割 |
 |---|---|
-| `Prefix + I` | インストール / 更新 |
-| `Prefix + U` | 更新（一部のバージョン） |
+| `Prefix + I` | 未インストールのプラグインを追加 |
+| `Prefix + U` | インストール済みのプラグインを更新 |
 | `Prefix + Alt+u` | 設定に宣言されていないプラグインを削除 |
 
 詳しくは [TPM](tpm.html) を参照してください。
@@ -252,7 +252,7 @@ if-shell '[ -f "$HOME/.config/tmux/private-after.conf" ]' \
 | ファイル | タイミング |
 |---|---|
 | `private.conf` | プラグイン宣言の前。前のオプションを上書きできる |
-| `private-after.conf` | すべての設定の後。プラグインの設定を上書きできる |
+| `private-after.conf` | TPM と永続化フックの後、最終コピーモード設定の前 |
 
 ファイルが存在しない場合は黙ってスキップします。公開設定にプライベートな内容を含めず、かつローカルでの追記を許すための仕組みです。
 

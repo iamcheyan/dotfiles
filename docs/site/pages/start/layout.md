@@ -17,8 +17,7 @@ dotfiles/
 ├── config/               # 各应用配置
 ├── docs/                 # 文档与本站源文件
 ├── local/                # 用户私人覆盖（只跟踪 README）
-├── aliases/              # 独立子仓库，私有别名
-└── chezmoi              # 指向私有 chezmoi 仓库的软链接
+└── uninstall.py          # 预览或移除本 checkout 的链接及生成物
 ```
 
 ## plugins/
@@ -70,13 +69,12 @@ config/
 | `config/ranger/plugins/archives` | git 子模块 |
 | `config/ranger/plugins/ranger_devicons` | git 子模块 |
 | `build/site/` | 本站构建产物，被 `.gitignore` 忽略 |
-| `config/nvim/lazy-lock.json` | 被忽略，机器本地保存 |
 
-修改这些位置的内容不会被本仓库跟踪。要改 Neovim 配置，去 `iamcheyan/nvim` 仓库。
+主仓库跟踪的是子模块的提交指针，而不是里面的文件；生成产物由 Git 忽略。Neovim 配置在 `iamcheyan/nvim` 中维护。
 
 ## 哪些不要动
 
-`local/` 除 README 外全部被忽略，是给你放私人配置的。`aliases/` 是独立仓库，有自己的提交历史。`chezmoi` 是软链接，指向私有编排层。
+`local/` 除 README 外全部被忽略，是给你放私人配置的。公开 checkout 不含 `aliases/` 子仓库或 `chezmoi` 链接。
 
 ## 文档位置
 
@@ -105,8 +103,7 @@ dotfiles/
 ├── config/               # per-app configs
 ├── docs/                 # documentation and this site's sources
 ├── local/                # private overrides (only the README is tracked)
-├── aliases/              # separate repository for private aliases
-└── chezmoi              # symlink into the private chezmoi repository
+└── uninstall.py          # preview or remove this checkout's links and generated files
 ```
 
 ## plugins/
@@ -158,13 +155,12 @@ config/
 | `config/ranger/plugins/archives` | git submodule |
 | `config/ranger/plugins/ranger_devicons` | git submodule |
 | `build/site/` | this site's build output, ignored via `.gitignore` |
-| `config/nvim/lazy-lock.json` | ignored; machine-local |
 
-Changes in these places are not tracked here. To change the Neovim config, work in the `iamcheyan/nvim` repository.
+The parent repository tracks submodule commit pointers, not the files inside them. Git ignores the site output. Maintain Neovim config in `iamcheyan/nvim`.
 
 ## What not to touch
 
-`local/` is ignored except for its README — it is where your private config goes. `aliases/` is a separate repository with its own history. `chezmoi` is a symlink into the private orchestration layer.
+`local/` is ignored except for its README. The public checkout contains neither an `aliases/` child repository nor a `chezmoi` symlink.
 
 ## Where the docs live
 
@@ -193,8 +189,7 @@ dotfiles/
 ├── config/               # アプリごとの設定
 ├── docs/                 # ドキュメントと本サイトのソース
 ├── local/                # プライベートな上書き（README のみ追跡）
-├── aliases/              # プライベートエイリアスの独立リポジトリ
-└── chezmoi              # プライベート chezmoi リポジトリへのシンボリックリンク
+└── uninstall.py          # このチェックアウトのリンク・生成物のプレビューと削除
 ```
 
 ## plugins/
@@ -246,13 +241,12 @@ config/
 | `config/ranger/plugins/archives` | git サブモジュール |
 | `config/ranger/plugins/ranger_devicons` | git サブモジュール |
 | `build/site/` | 本サイトのビルド产物。`.gitignore` 対象 |
-| `config/nvim/lazy-lock.json` | 除外。マシンローカル |
 
-ここへの変更は本リポジトリでは追跡されません。Neovim 設定を変えるなら `iamcheyan/nvim` リポジトリで作業してください。
+親リポジトリが追跡するのはサブモジュールの参照コミットであり、その中のファイルではありません。サイトの生成物は Git が無視します。Neovim の設定は `iamcheyan/nvim` で管理します。
 
 ## 触らないもの
 
-`local/` は README 以外すべて無視され、プライベート設定の置き場所です。`aliases/` は独自の履歴を持つ独立リポジトリ。`chezmoi` はプライベートな編成層へのシンボリックリンクです。
+`local/` は README 以外すべて無視され、プライベート設定の置き場所です。公開版には `aliases/` リポジトリや `chezmoi` シンボリックリンクは含まれません。
 
 ## ドキュメントの場所
 

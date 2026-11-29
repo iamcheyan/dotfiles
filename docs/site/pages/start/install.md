@@ -1,246 +1,105 @@
-> 摘要：从克隆到 exec zsh，按 init.sh 与 dotlink 的真实执行顺序走一遍安装。
+> 摘要：从公开仓库安装，先检查会被替换的配置，再验证实际结果。
 
 # 安装流程
 
-## 前置条件
+## 安装前
 
-`init.sh` 会自己检查或安装大部分依赖，但你至少需要一个可用的 shell、`git` 和网络。支持 Debian/Ubuntu、Arch、Fedora、Void、macOS、WSL；NixOS 只部署用户目录配置，系统包由声明式配置管理。
+使用普通用户运行。需要 Bash、Git、网络；Linux 软件包安装可能调用 `sudo`，macOS 需先准备 Homebrew。WSL 按客体 Linux 发行版处理。NixOS 用户应先在自己的 NixOS 配置中声明所需系统包和字体，不需要维护者的私有仓库。
 
 ```bash
-git --version
-bash --version
+git clone https://github.com/iamcheyan/dotfiles.git "$HOME/dotfiles"
+cd "$HOME/dotfiles"
+less dotlink/dotlinkrc
 ```
 
-## 四步安装
+使用默认目录，因为 `dotlink` 固定从 `$HOME/dotfiles` 读取规则。逐条确认源路径和目标，先备份现有配置（包括其他工具创建的链接）。`init.sh` 的三秒倒计时不是确认，也没有安装预览；默认还可能改动系统包和服务。需要完整回滚时，**先**在隔离虚拟机上建立[安装前检查点](../scripts/cleanup.html)。
+
+## 初始化
 
 ```bash
-git clone https://github.com/iamcheyan/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-git submodule update --init --recursive
 bash init.sh
 ```
 
-前三步是纯粹的获取代码，不会改动你的配置。真正会改动系统的是 `bash init.sh`。
+脚本会初始化 Neovim 子模块并执行 `dotlink link`，通常不用事先手动初始化或事后再跑一次 dotlink。完整模式还会调用 Neovim 安装入口（`--skip-plugins`），插件由 lazy.nvim 在首次启动时处理。安装顺序和失败策略见 [init.sh](../scripts/init.html)；轻量与修复选项见[选项](options.html)。
 
-`git submodule update` 这一步不能省：`config/nvim` 是 gitlink，不初始化它，dotlink 会链接到一个空目录。
+## 安装后
 
-## init.sh 实际做了什么
-
-脚本按固定顺序执行 11 个步骤，每一步失败时打印 warning 并继续，不会整体中断：
-
-| 步骤 | 动作 |
-|---|---|
-| 1 | 定位 dotfiles 仓库目录 |
-| 2 | 检查/安装 zsh |
-| 3 | 安装基础工具（git、curl、build-essential 等） |
-| 3.5 | 初始化 git 子模块 |
-| 4 | 检查/安装 zinit |
-| 5 | 检查/安装 fnm |
-| 7 | 检查/安装 fzf |
-| 8 | 调用 dotlink 建立软链接 |
-| 8.5 | 检查 ranger 插件 |
-| 9 | 创建 `~/.zshrc` 软链接 |
-
-
-
-## 覆盖提示
-
-`init.sh` 启动时会明确提示：会替换已有的配置文件，并倒数 3 秒。它不会静默覆盖。如果你想先看它会动哪些文件，先只运行链接部分：
-
-```bash
-bash dotlink/dotlink list
-```
-
-## 安装后必须做的一步
+如果没有接受切换到 Zsh 并更换登录 shell 的提示，可以只切换当前会话，不改登录 shell：
 
 ```bash
 exec zsh
 ```
 
-当前 shell 还是 bash 或旧配置，必须重新加载才能用上新的 `zshrc`。首次启动会触发 Zinit 下载插件和工具，可能需要几分钟，期间终端可能看起来卡住。
-
-## 如果中途失败
-
-按步骤名排查，而不是重跑整个脚本：
-
-```bash
-command -v zsh git fzf nvim fnm
-zinit list
-ls -l ~/.zshrc ~/.config/nvim
-```
-
-`--repair` 专门处理 Zinit 插件损坏（例如 atuin 目录不完整）：
-
-```bash
-bash init.sh --repair
-```
-
-## 与 Neovim 的关系
-
-`init.sh` 会在 `config/nvim` 里调用 Neovim 仓库自己的 `init.sh --skip-plugins`，只检查/安装 Neovim 本体和依赖，插件留给首次启动的 lazy.nvim。Neovim 的安装细节见 [Neovim 安装器](../scripts/nvim-install.html)。
+首次启动可能需要下载插件。按[安装后核对](verify.html)检查链接、命令和版本；完成提示不证明所有步骤都成功了。仅修复链接前先读 [dotlink](../scripts/dotlink.html) 的覆盖和备份说明。
 
 <!-- lang:en -->
 
-> 摘要：From clone to exec zsh, following the real execution order of init.sh and dotlink.
+> Summary: Install from the public repository, check what will be replaced, then verify what actually worked.
 
 # Installation walkthrough
 
-## Prerequisites
+## Before installing
 
-`init.sh` checks or installs most dependencies itself, but you need at least a working shell, `git`, and network access. Debian/Ubuntu, Arch, Fedora, Void, macOS and WSL are supported; on NixOS only the user-directory configs are deployed — system packages belong to the declarative configuration.
+Run as a regular user. You need Bash, Git, and network access. Linux package installation may invoke `sudo`; on macOS, have Homebrew ready. WSL follows the guest Linux distribution. On NixOS, declare the required system packages and fonts in your own NixOS configuration; you do not need the maintainer's private repository.
 
 ```bash
-git --version
-bash --version
+git clone https://github.com/iamcheyan/dotfiles.git "$HOME/dotfiles"
+cd "$HOME/dotfiles"
+less dotlink/dotlinkrc
 ```
 
-## Four steps
+Use the default clone path: dotlink reads its rules from `$HOME/dotfiles`. Check each source and target, and independently back up existing configs, including links managed elsewhere. The three-second countdown is not confirmation, and there is no install preview. A default run can also change system packages and services. If you need full rollback, take a [pre-install checkpoint](../scripts/cleanup.html) of an isolated VM **before** running init.
+
+## Initialize
 
 ```bash
-git clone https://github.com/iamcheyan/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-git submodule update --init --recursive
 bash init.sh
 ```
 
-The first three steps only fetch code and touch nothing of yours. The step that actually changes the system is `bash init.sh`.
+Init initializes the Neovim submodule and runs `dotlink link`; you normally do not need to initialize it manually beforehand or rerun dotlink afterward. A full run also calls the Neovim installer with `--skip-plugins`, leaving plugins to lazy.nvim on first launch. See [init.sh](../scripts/init.html) for order and failure behavior, and [options](options.html) for minimal and repair modes.
 
-Do not skip the submodule step: `config/nvim` is a gitlink, and without initializing it dotlink would link to an empty directory.
+## After installing
 
-## What init.sh actually does
-
-The script runs 11 steps in a fixed order; each failed step prints a warning and the run continues rather than aborting:
-
-| Step | Action |
-|---|---|
-| 1 | Locate the dotfiles repository |
-| 2 | Check/install zsh |
-| 3 | Install base tools (git, curl, build-essential, …) |
-| 3.5 | Initialize git submodules |
-| 4 | Check/install zinit |
-| 5 | Check/install fnm |
-| 7 | Check/install fzf |
-| 8 | Run dotlink to create symlinks |
-| 8.5 | Check ranger plugins |
-| 9 | Create the `~/.zshrc` symlink |
-
-
-
-## The overwrite prompt
-
-On startup `init.sh` states plainly that existing config files will be replaced, then counts down from 3. Nothing is overwritten silently. To preview which files it would touch, run only the linking part:
-
-```bash
-bash dotlink/dotlink list
-```
-
-## The one mandatory post-install step
+If you did not accept the prompt to switch to Zsh and change the login shell, you can switch just this session:
 
 ```bash
 exec zsh
 ```
 
-Your current shell is still bash (or the old config); it must be reloaded for the new `zshrc` to take over. The first launch triggers Zinit downloads of plugins and tools, which can take minutes and make the terminal look stuck.
-
-## If it fails midway
-
-Debug by step name instead of rerunning the whole script:
-
-```bash
-command -v zsh git fzf nvim fnm
-zinit list
-ls -l ~/.zshrc ~/.config/nvim
-```
-
-`--repair` exists for broken Zinit plugins (for example an incomplete atuin checkout):
-
-```bash
-bash init.sh --repair
-```
-
-## Relationship with Neovim
-
-Inside `config/nvim`, `init.sh` calls the Neovim repository's own `init.sh --skip-plugins`, which installs only Neovim itself and its dependencies; plugins are left to lazy.nvim on first launch. See the [Neovim installer](../scripts/nvim-install.html) for details.
+First startup can download plugins. Use [post-install verification](verify.html) to check links, commands, and versions; the completion message does not prove every step worked. If you just need to repair links, read the [dotlink](../scripts/dotlink.html) replacement and backup notes first.
 
 <!-- lang:ja -->
 
-> 摘要：clone から exec zsh まで、init.sh と dotlink の実際の実行順でたどるインストール手順。
+> 要約：公開リポジトリから導入し、置き換え対象を事前に確認して、導入結果を検証する。
 
 # インストール手順
 
-## 前提条件
+## インストール前
 
-`init.sh` は依存関係の大半を自前で確認・インストールしますが、動くシェル・`git`・ネットワークは最低限必要です。Debian/Ubuntu、Arch、Fedora、Void、macOS、WSL に対応。NixOS ではユーザーディレクトリの設定のみ配置し、システムパッケージは宣言型設定の管轄です。
+通常ユーザーで実行します。Bash、Git、ネット接続が必要です。Linux のパッケージ導入には `sudo` が使われる場合があります。macOS では先に Homebrew を用意します。WSL はゲストの Linux ディストリビューションに従います。NixOS では自分の NixOS 設定で必要なシステムパッケージとフォントを宣言します。メンテナーの非公開リポジトリは不要です。
 
 ```bash
-git --version
-bash --version
+git clone https://github.com/iamcheyan/dotfiles.git "$HOME/dotfiles"
+cd "$HOME/dotfiles"
+less dotlink/dotlinkrc
 ```
 
-## 4 ステップ
+dotlink は `$HOME/dotfiles` から規則を読むため、既定のパスにクローンします。各規則のリンク元とリンク先を確認し、別のツールが管理するリンクも含め、既存設定は別途バックアップします。3 秒のカウントダウンは確認プロンプトではなく、インストールのプレビューもありません。通常の実行でシステムパッケージやサービスが変更される場合もあります。完全なロールバックが必要なら、**実行前に**隔離した VM の[インストール前チェックポイント](../scripts/cleanup.html)を作成します。
+
+## 初期化
 
 ```bash
-git clone https://github.com/iamcheyan/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-git submodule update --init --recursive
 bash init.sh
 ```
 
-最初の 3 ステップはコードの取得だけで、既存の設定には触れません。システムを実際に変更するのは `bash init.sh` です。
+Neovim サブモジュールを初期化して `dotlink link` を実行するため、通常は事前の手動初期化やリンクの再実行は不要です。通常モードでは Neovim のインストール処理を `--skip-plugins` 付きで呼び、プラグインは初回起動時に lazy.nvim が処理します。順序と失敗時の動作は [init.sh](../scripts/init.html)、軽量・修復モードは[オプション](options.html)を参照してください。
 
-サブモジュールのステップを省略しないでください。`config/nvim` は gitlink であり、初期化しないと dotlink が空ディレクトリへリンクしてしまいます。
+## インストール後
 
-## init.sh の実際の中身
-
-スクリプトは 11 ステップを固定順で実行し、失敗したステップは warning を出して続行します：
-
-| ステップ | 動作 |
-|---|---|
-| 1 | dotfiles リポジトリを特定 |
-| 2 | zsh の確認／インストール |
-| 3 | 基本ツールのインストール（git、curl、build-essential など） |
-| 3.5 | git サブモジュールの初期化 |
-| 4 | zinit の確認／インストール |
-| 5 | fnm の確認／インストール |
-| 7 | fzf の確認／インストール |
-| 8 | dotlink によるシンボリックリンク作成 |
-| 8.5 | ranger プラグインの確認 |
-| 9 | `~/.zshrc` のシンボリックリンク作成 |
-
-
-
-## 上書きの警告
-
-`init.sh` は起動時に「既存の設定ファイルを置き換える」と明示し、3 秒のカウントダウンを挟みます。黙って上書きすることはありません。どのファイルに触れるか先に確認したいなら、リンク部分だけを実行します：
-
-```bash
-bash dotlink/dotlink list
-```
-
-## インストール後に必須の一手
+Zsh への切り替えとログインシェル変更の確認に同意しなかった場合は、今のセッションだけ切り替えられます。
 
 ```bash
 exec zsh
 ```
 
-現在のシェルはまだ bash（または旧設定）のままなので、新しい `zshrc` を有効化するには再読み込みが必要です。初回起動時に Zinit がプラグインとツールをダウンロードするため数分かかり、ターミナルが固まったように見えることがあります。
-
-## 途中で失敗したとき
-
-スクリプト全体を再実行せず、ステップ名で切り分けます：
-
-```bash
-command -v zsh git fzf nvim fnm
-zinit list
-ls -l ~/.zshrc ~/.config/nvim
-```
-
-`--repair` は Zinit プラグインの破損（例：atuin のディレクトリが不完全）向けです：
-
-```bash
-bash init.sh --repair
-```
-
-## Neovim との関係
-
-`init.sh` は `config/nvim` 内で Neovim リポジトリ自身の `init.sh --skip-plugins` を呼び、Neovim 本体と依存だけを確認・インストールします。プラグインは初回起動時の lazy.nvim に委ねられます。詳細は [Neovim インストーラ](../scripts/nvim-install.html) を参照してください。
+初回起動時にプラグインのダウンロードが走る場合があります。完了メッセージだけで判断せず、[インストール後の確認](verify.html)でリンク、コマンド、バージョンを確認します。リンクだけを修復する場合も、先に [dotlink](../scripts/dotlink.html) の置き換えとバックアップを確認してください。

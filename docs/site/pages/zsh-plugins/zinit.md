@@ -44,7 +44,7 @@ zinit ice lucid
 zinit light jeffreytse/zsh-vi-mode
 ```
 
-`lucid` 表示延迟生效，避免插件在加载瞬间改键位。
+`lucid` 抑制 Zinit 的加载提示；它不会延迟加载，也不控制键位。
 
 ### light
 
@@ -67,7 +67,7 @@ zinit snippet https://github.com/junegunn/fzf/raw/master/shell/key-bindings.zsh
 
 | 参数 | 作用 | 用在哪 |
 |---|---|---|
-| `lucid` | 延迟生效，不立即改键位 | zsh-vi-mode |
+| `lucid` | 抑制加载提示；`wait` 才用于延迟加载 | zsh-vi-mode |
 | `blockf` | 阻止插件把自己的目录加进 `fpath` | zsh-completions |
 | `as"completion"` | 声明这是补全脚本 | fzf snippet |
 | `as"command"` | 声明这是可执行文件 | 所有 CLI 工具 |
@@ -208,7 +208,7 @@ zinit ice lucid
 zinit light jeffreytse/zsh-vi-mode
 ```
 
-`lucid` means deferred effect, preventing the plugin from changing keybindings at the moment it loads.
+`lucid` suppresses Zinit's load message. It does not defer loading or control key bindings.
 
 ### light
 
@@ -231,7 +231,7 @@ Downloads and sources a single file instead of the whole repository. Suited to s
 
 | Parameter | Effect | Used for |
 |---|---|---|
-| `lucid` | Deferred effect; does not change keybindings immediately | zsh-vi-mode |
+| `lucid` | Suppresses load messages; `wait` is the separate defer option | zsh-vi-mode |
 | `blockf` | Prevents the plugin from adding its own directory to `fpath` | zsh-completions |
 | `as"completion"` | Declares this is a completion script | fzf snippet |
 | `as"command"` | Declares this is an executable | All CLI tools |
@@ -372,7 +372,7 @@ zinit ice lucid
 zinit light jeffreytse/zsh-vi-mode
 ```
 
-`lucid` は効果の発現を遅らせ、プラグインが読み込まれた瞬間にキーバインドを変更しないようにします。
+`lucid` は Zinit の読み込みメッセージを抑えます。読み込みを遅延させたり、キー設定を制御したりはしません。
 
 ### light
 
@@ -395,7 +395,7 @@ zinit snippet https://github.com/junegunn/fzf/raw/master/shell/key-bindings.zsh
 
 | パラメータ | 効果 | 使い先 |
 |---|---|---|
-| `lucid` | 効果を遅らせ、すぐにキーバインドを変えない | zsh-vi-mode |
+| `lucid` | 読み込みメッセージを抑える。遅延読み込みには別の `wait` を使う | zsh-vi-mode |
 | `blockf` | プラグインが自分のディレクトリを `fpath` に加えるのを防ぐ | zsh-completions |
 | `as"completion"` | 補完スクリプトであると宣言 | fzf snippet |
 | `as"command"` | 実行ファイルであると宣言 | すべての CLI ツール |

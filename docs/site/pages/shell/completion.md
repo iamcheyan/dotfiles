@@ -4,7 +4,7 @@
 
 ## 三个阶段的由来
 
-Zsh 的补全系统要求 `compinit` 在正确时机运行：它扫描 `$fpath` 收集补全定义，生成 `~/.zcompdump`。之后加载的补全文件需要重新 `rehash` 才生效。所以：
+Zsh 的补全系统要求 `compinit` 在正确时机运行：它扫描 `$fpath` 收集补全定义，生成 `${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump`。`-C` 会复用已有的 dump。`rehash` 不会重建补全；后加载的 Carapace 和 zsh-abbr 会显式注册补全。
 
 1. **`zsh_plugins_load_pre_compinit`** — 加载 `zsh-users/zsh-completions`，把额外补全定义放进 `$fpath`。
 2. **`plugins/completion/completion.zsh`** — 运行 `compinit`，设置缓存和匹配规则。
@@ -29,7 +29,7 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:
 
 缓存目录放在 `~/.cache/zsh/zcompcache`，符合 XDG 规范，不会污染 home 目录。
 
-这个文件还做 PATH 整理：把 zinit 安装的工具目录加进 PATH，并去重、清理不存在的路径。这部分逻辑在 `clean_path` 和 `add_to_path_if_new` 两个函数里。
+该文件添加本地及 Zinit 的工具目录，跳过已有条目。`zshrc` 用 `typeset -U path fpath` 去重；`clean_path` 只定义、不自动执行，也不检查目录是否实际存在。
 
 ## fzf-tab
 
@@ -39,7 +39,7 @@ zinit light Aloxaf/fzf-tab
 zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' menu no
-zstyle ':completion:*' git-checkout:*' sort false
+zstyle ':completion:*:git-checkout:*' sort false
 ```
 
 | 配置 | 效果 |
@@ -71,10 +71,12 @@ zstyle ':fzf-tab:complete:z:*'  fzf-preview 'eza -1 --color=always $realpath'
 
 **补全候选为空**：`compinit` 没运行。检查 `plugins/completion/completion.zsh` 是否被 source。
 
-**新装的命令没有补全**：补全定义在 `$fpath` 里但 `zcompdump` 是旧的。删缓存重建：
+**新装的命令没有补全**：若补全定义在 `$fpath` 中，重建本仓库使用的缓存：
 
 ```zsh
-rm -f ~/.zcompdump*
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+mkdir -p "$cache"
+rm -f -- "$cache/zcompdump" "$cache/zcompdump.zwc"
 exec zsh
 ```
 
@@ -88,7 +90,7 @@ exec zsh
 
 ## Why there are three stages
 
-Zsh's completion system requires `compinit` to run at the right moment: it scans `$fpath` to collect completion definitions and generates `~/.zcompdump`. Completion files loaded afterwards need a `rehash` to take effect. So:
+Zsh's completion system requires `compinit` to run at the right moment: it scans `$fpath` to collect completion definitions and writes `${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump`. With `-C`, it reuses an existing dump. `rehash` does not rebuild completion; Carapace and zsh-abbr explicitly register their completions later.
 
 1. **`zsh_plugins_load_pre_compinit`** — loads `zsh-users/zsh-completions` and puts extra completion definitions into `$fpath`.
 2. **`plugins/completion/completion.zsh`** — runs `compinit`, sets up caching and matching rules.
@@ -113,7 +115,7 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:
 
 The cache directory lives at `~/.cache/zsh/zcompcache`, which follows the XDG spec and doesn't pollute the home directory.
 
-This file also cleans up PATH: it adds directories of tools installed by zinit to PATH, then deduplicates and removes nonexistent paths. That logic lives in two functions, `clean_path` and `add_to_path_if_new`.
+This file adds local and Zinit tool directories to PATH, skipping entries already present. `zshrc` deduplicates with `typeset -U path fpath`; the optional `clean_path` helper does not run automatically or check whether directories exist.
 
 ## fzf-tab
 
@@ -123,7 +125,7 @@ zinit light Aloxaf/fzf-tab
 zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' menu no
-zstyle ':completion:*' git-checkout:*' sort false
+zstyle ':completion:*:git-checkout:*' sort false
 ```
 
 | Setting | Effect |
@@ -155,10 +157,12 @@ Completions for `cd` and `z` preview the directory contents on the right. Falls 
 
 **Completion candidates are empty**: `compinit` didn't run. Check whether `plugins/completion/completion.zsh` is being sourced.
 
-**A newly installed command has no completion**: the completion definition is in `$fpath` but `zcompdump` is stale. Delete the cache and rebuild:
+**A newly installed command has no completion**: if the definition is already on `$fpath`, rebuild the dump used by this checkout:
 
 ```zsh
-rm -f ~/.zcompdump*
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+mkdir -p "$cache"
+rm -f -- "$cache/zcompdump" "$cache/zcompdump.zwc"
 exec zsh
 ```
 
@@ -172,7 +176,7 @@ exec zsh
 
 ## 三段階になった理由
 
-Zsh の補完システムでは `compinit` を正しいタイミングで実行する必要があります。`compinit` は `$fpath` を走査して補完定義を収集し、`~/.zcompdump` を生成します。その後にロードされた補完ファイルは、`rehash` をやり直さないと有効になりません。そこで：
+Zsh の補完システムでは `compinit` を正しいタイミングで実行する必要があります。`compinit` は `$fpath` を走査して補完定義を収集し、`${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump` を生成します。`-C` は既存の dump を再利用します。`rehash` では補完を再構築できません。後から読み込まれる Carapace と zsh-abbr は補完を明示的に登録します。
 
 1. **`zsh_plugins_load_pre_compinit`** — `zsh-users/zsh-completions` をロードし、追加の補完定義を `$fpath` に入れます。
 2. **`plugins/completion/completion.zsh`** — `compinit` を実行し、キャッシュとマッチングルールを設定します。
@@ -197,7 +201,7 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:
 
 キャッシュディレクトリは `~/.cache/zsh/zcompcache` に置かれ、XDG 規範に従うため home ディレクトリを汚しません。
 
-このファイルは PATH の整理も行います。zinit でインストールしたツールのディレクトリを PATH に追加し、重複排除と存在しないパスの削除をします。このロジックは `clean_path` と `add_to_path_if_new` の 2 つの関数にあります。
+このファイルはローカルと Zinit のツールディレクトリを PATH に追加し、既存の項目は飛ばします。重複排除は `zshrc` の `typeset -U path fpath` が行います。`clean_path` は自動実行されず、ディレクトリの存在確認もしません。
 
 ## fzf-tab
 
@@ -207,7 +211,7 @@ zinit light Aloxaf/fzf-tab
 zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' menu no
-zstyle ':completion:*' git-checkout:*' sort false
+zstyle ':completion:*:git-checkout:*' sort false
 ```
 
 | 設定 | 効果 |
@@ -239,10 +243,12 @@ zstyle ':fzf-tab:complete:z:*'  fzf-preview 'eza -1 --color=always $realpath'
 
 **補完候補が空**：`compinit` が実行されていません。`plugins/completion/completion.zsh` が source されているか確認してください。
 
-**新しく入れたコマンドに補完がない**：補完定義は `$fpath` にあるのに `zcompdump` が古い状態です。キャッシュを削除して再構築します：
+**新しく入れたコマンドに補完がない**：補完定義が `$fpath` にある場合は、この構成が使う dump を再構築します：
 
 ```zsh
-rm -f ~/.zcompdump*
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+mkdir -p "$cache"
+rm -f -- "$cache/zcompdump" "$cache/zcompdump.zwc"
 exec zsh
 ```
 

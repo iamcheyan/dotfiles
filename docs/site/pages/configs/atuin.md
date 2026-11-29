@@ -15,7 +15,7 @@
 
 ## 实际生效的设置
 
-当前显式设置同步、更新检查、Enter 行为和 Blue 配色：
+当前显式设置同步、更新检查、Enter 行为和 Nostalgia 配色：
 
 ```toml
 auto_sync = false

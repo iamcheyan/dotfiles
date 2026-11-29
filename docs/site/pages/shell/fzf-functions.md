@@ -44,7 +44,7 @@ grep -rn 'keyword' . | f            # 选择 grep 结果（带行号）
 |---|---|
 | `Enter` | 无管道：文件进 nvim、目录进 ranger；有管道：文件进 nvim、目录 `cd` |
 | `Alt+Enter` | 强制用 Ranger 打开 |
-| `Alt+C` | 复制当前选中路径到剪贴板 |
+| `Alt+C` | 复制候选原文；管道模式下保留行号与匹配文本 |
 | `Tab` / `Shift+Tab` | 下移 / 上移 |
 | `Alt+J` / `Alt+K` | 同上（大小写两套） |
 | `Alt+U` / `Alt+D` | 半页上 / 下 |
@@ -96,9 +96,9 @@ ffd ~/work config         # 在 ~/work 搜索
 按优先级：
 
 1. `fd`（如果可用且 `fd --version` 成功）
-2. `fdfind`（Debian 的包名）
-3. `plocate`（如果有索引数据库）
-4. 最后回退到 `find`
+2. `fdfind`（同样要求 `--version` 成功）。两者都不可用时报告 `ffd: fd is required`，不会回退到 `find`。
+
+给出搜索词且安装了 `plocate` 时，会合并其索引结果，只保留起始目录下仍存在的路径，并去重。标准输入不是终端时，`ffd` 直接调用 `fzf`。
 
 ### 选中后的动作
 
@@ -188,7 +188,7 @@ The preview strips `path:line:col:text` down to the real path before rendering; 
 |---|---|
 | `Enter` | No pipe: files go to nvim, directories to ranger; with pipe: files to nvim, directories `cd` |
 | `Alt+Enter` | Force open with Ranger |
-| `Alt+C` | Copy the currently selected path to the clipboard |
+| `Alt+C` | Copy the selected entry verbatim, including any line number and match text in pipe mode |
 | `Tab` / `Shift+Tab` | Move down / up |
 | `Alt+J` / `Alt+K` | Same as above (both case variants) |
 | `Alt+U` / `Alt+D` | Half page up / down |
@@ -240,9 +240,9 @@ All remaining arguments are joined into a single pattern string (`"$*"`).
 In priority order:
 
 1. `fd` (if available and `fd --version` succeeds)
-2. `fdfind` (the Debian package name)
-3. `plocate` (if an index database exists)
-4. Finally falls back to `find`
+2. `fdfind` (also requires a successful `--version`). If neither works, `ffd` reports `ffd: fd is required`; it does not fall back to `find`.
+
+With a pattern and `plocate` installed, `ffd` merges indexed hits that still exist under the starting directory and removes duplicates. With non-terminal input, `ffd` calls `fzf` directly.
 
 ### Actions after selection
 
@@ -332,7 +332,7 @@ grep -rn 'keyword' . | f            # 选择 grep 结果（带行号）
 |---|---|
 | `Enter` | パイプなし：ファイルは nvim、ディレクトリは ranger。パイプあり：ファイルは nvim、ディレクトリは `cd` |
 | `Alt+Enter` | 強制的に Ranger で開く |
-| `Alt+C` | 選択中のパスをクリップボードにコピー |
+| `Alt+C` | 候補をそのままコピー。パイプ入力では行番号やマッチした本文も含む |
 | `Tab` / `Shift+Tab` | 下へ / 上へ |
 | `Alt+J` / `Alt+K` | 同上（大小両方のケース） |
 | `Alt+U` / `Alt+D` | 半ページ上 / 下 |
@@ -384,9 +384,9 @@ ffd ~/work config         # 在 ~/work 搜索
 優先度順に：
 
 1. `fd`（利用可能で `fd --version` が成功する場合）
-2. `fdfind`（Debian のパッケージ名）
-3. `plocate`（インデックス DB がある場合）
-4. 最後に `find` にフォールバック
+2. `fdfind`（こちらも `--version` の成功が必要）。どちらも使えなければ `ffd: fd is required` と表示し、`find` にはフォールバックしません。
+
+検索パターンがあり `plocate` を使える場合は、開始ディレクトリ配下に実在する検索結果を加えて重複を除きます。標準入力が端末でなければ、`ffd` は直接 `fzf` を呼び出します。
 
 ### 選択後のアクション
 

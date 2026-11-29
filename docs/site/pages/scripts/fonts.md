@@ -35,7 +35,7 @@ bash scripts/install/install_font.sh --all --force
 | `--force` | `-f` | 强制重装 |
 | 无 | | 默认装 Meslo |
 
-不指定字体类型时默认只装 Meslo（向后兼容）。
+不指定字体类型时默认只选 Meslo；`init.sh` 在非 NixOS 的完整模式下也是无参数调用。未传 `--force` 时，安装缺失的 Meslo 默认同意，Noto 则默认拒绝；`--force` 跳过确认，但不强制重新下载已有缓存。Noto 在各平台都复制到 `$HOME/.fonts`，不能假设 macOS 会自动识别它。
 
 ## Meslo 的下载与安装
 
@@ -177,7 +177,7 @@ bash scripts/install/install_font.sh --all --force
 | `--force` | `-f` | Force reinstall |
 | none | | Meslo by default |
 
-Without a font type specified, only Meslo is installed (for backward compatibility).
+Without a font option only Meslo is selected, including when full `init.sh` calls this script on non-NixOS. Without `--force`, the prompt defaults to yes for missing Meslo and no for Noto; `--force` bypasses prompts but does not force a fresh download. Noto is copied to `$HOME/.fonts` on all platforms; do not assume macOS picks it up automatically.
 
 ## Meslo Download and Install
 
@@ -319,7 +319,7 @@ bash scripts/install/install_font.sh --all --force
 | `--force` | `-f` | 強制再インストール |
 | なし | | デフォルトで Meslo |
 
-フォントの種類を指定しないときは Meslo だけ入ります（後方互換）。
+種類を指定しないと Meslo のみが対象です。NixOS 以外で通常の `init.sh` が呼ぶ場合も引数なしです。`--force` がなければ未導入の Meslo は既定で同意、Noto は既定で拒否です。`--force` は確認を省きますがキャッシュの再取得は強制しません。Noto はどの OS でも `$HOME/.fonts` にコピーされるため、macOS で自動認識されるとは限りません。
 
 ## Meslo のダウンロードとインストール
 

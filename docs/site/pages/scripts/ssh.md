@@ -37,7 +37,7 @@ list_ssh_config_hosts() {
 	[ -f "$HOME/.ssh/config" ] && files+=("$HOME/.ssh/config")
 	[ -d "$HOME/.ssh/conf.d" ] && files+=("$HOME"/.ssh/conf.d/*)
 	[ -d "$HOME/.ssh/config.d" ] && files+=("$HOME"/.ssh/config.d/*)
-	[ -g ${#files[@]} -gt 0 ] || return 0
+	[ "${#files[@]}" -gt 0 ] || return 0
 
 	awk '
 		tolower($1) == "host" {
@@ -95,8 +95,8 @@ done
 bash plugins/sshfs/vifm-sshfs.sh
 bash plugins/sshfs/vifm-sshfs.sh build-box
 bash plugins/sshfs/vifm-sshfs.sh build-box -p 2222
-bash plugins/sshfs/vifm-sshfs.sh build-box -d ~/project
-bash plugins/sshfs/vifm-sshfs.sh build-box -p 2222 -d ~/project
+bash plugins/sshfs/vifm-sshfs.sh build-box -d project
+bash plugins/sshfs/vifm-sshfs.sh build-box -p 2222 -d project
 ```
 
 | 参数 | 作用 |
@@ -124,7 +124,7 @@ MOUNT_DIR="$HOME/.sshfs/$MOUNT_NAME"
 |---|---|
 | `build-box` | `~/.sshfs/build-box` |
 | `build-box -p 2222` | `~/.sshfs/build-box_p2222` |
-| `user@host:22` | `~/.sshfs/user_host_22` |
+| `user@host -p 22` | `~/.sshfs/user@host_p22` |
 
 ### 幂等挂载
 
@@ -252,7 +252,7 @@ The script replaces `/` and `:` in the host name with `_`, and appends `_p<port>
 |---|---|
 | `build-box` | `~/.sshfs/build-box` |
 | `build-box -p 2222` | `~/.sshfs/build-box_p2222` |
-| `user@host:22` | `~/.sshfs/user_host_22` |
+| `user@host -p 22` | `~/.sshfs/user@host_p22` |
 
 ### Idempotent Mounting
 
@@ -350,7 +350,7 @@ bash の `select` メニューに切り替わります。
 |---|---|
 | `build-box` | `~/.sshfs/build-box` |
 | `build-box -p 2222` | `~/.sshfs/build-box_p2222` |
-| `user@host:22` | `~/.sshfs/user_host_22` |
+| `user@host -p 22` | `~/.sshfs/user@host_p22` |
 
 ### 冪等なマウント
 

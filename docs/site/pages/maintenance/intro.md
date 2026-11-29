@@ -26,7 +26,7 @@
 | [仓库边界](boundaries.html) | 什么该放这里，什么不该 |
 | [更新流程](update.html) | git pull、子模块、Neovim 升级 |
 | [检查与测试](checks.html) | 改完怎么验证 |
-| [私人覆盖](local.html) | local/ 与 aliases 子仓库 |
+| [私人覆盖](local.html) | local/ 与别名加载顺序 |
 | [本站构建](site.html) | 这个网站怎么生成和发布 |
 
 ## 维护者的日常
@@ -48,15 +48,7 @@ Neovim 配置在独立仓库维护，dotfiles 只更新子模块指针。
 
 ## 普通用户的日常
 
-```bash
-cd ~/dotfiles
-git pull --ff-only
-git submodule update --init --recursive
-bash dotlink/dotlink link
-exec zsh
-```
-
-不需要改配置时，这就是全部。
+按[更新流程](update.html)检查本地修改，再快进更新。只有映射新增或变更时才考虑重新链接；先核对规则并备份。
 
 <!-- lang:en -->
 
@@ -88,7 +80,7 @@ The same configuration is **owned by only one repository** and is never copied a
 | [Repository Boundaries](boundaries.html) | What belongs here and what does not |
 | [Update Process](update.html) | git pull, submodules, Neovim upgrades |
 | [Checks and Tests](checks.html) | How to verify after making changes |
-| [Private Overrides](local.html) | local/ and the aliases sub-repository |
+| [Private Overrides](local.html) | local/ and alias load order |
 | [Building This Site](site.html) | How this site is generated and published |
 
 ## The Maintainer's Daily Routine
@@ -110,15 +102,7 @@ The Neovim configuration is maintained in a separate repository; dotfiles only u
 
 ## The Ordinary User's Daily Routine
 
-```bash
-cd ~/dotfiles
-git pull --ff-only
-git submodule update --init --recursive
-bash dotlink/dotlink link
-exec zsh
-```
-
-When you do not need to change configuration, this is all there is.
+Follow the [update process](update.html) to check local changes and fast-forward. Relink only when mappings are added or changed, after reviewing the rules and backing up targets.
 
 <!-- lang:ja -->
 
@@ -150,7 +134,7 @@ When you do not need to change configuration, this is all there is.
 | [リポジトリの境界](boundaries.html) | 何をここに置くべきか、何を置くべきでないか |
 | [更新手順](update.html) | git pull、サブモジュール、Neovim のアップグレード |
 | [チェックとテスト](checks.html) | 変更後にどう検証するか |
-| [プライベートな上書き](local.html) | local/ と aliases サブリポジトリ |
+| [プライベートな上書き](local.html) | local/ とエイリアスの読み込み順 |
 | [本サイトのビルド](site.html) | このサイトの生成と公開の仕組み |
 
 ## メンテナーの日常
@@ -172,12 +156,4 @@ Neovim の設定は独立したリポジトリで管理されており、dotfile
 
 ## 一般ユーザーの日常
 
-```bash
-cd ~/dotfiles
-git pull --ff-only
-git submodule update --init --recursive
-bash dotlink/dotlink link
-exec zsh
-```
-
-設定を変更する必要がなければ、これですべてです。
+[更新手順](update.html)に沿ってローカル変更を確認してから早送り更新します。リンクの作り直しを検討するのは規則を追加・変更したときだけです。先に規則を確認し、バックアップを取ります。

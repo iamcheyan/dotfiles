@@ -1,582 +1,120 @@
-> 摘要：更新配置、子模块、Neovim 本体和插件的四条独立路径。
+> 摘要：分别更新公开配置、Neovim 子模块、编辑器二进制和 Zinit 插件，并选择合适的回退方式。
 
 # 更新流程
 
-## 四条路径
-
-| 更新什么 | 命令 |
-|---|---|
-| 配置 | `git pull` + `dotlink link` |
-| Neovim 配置 | `git submodule update` |
-| Neovim 本体 | `nvim-update` |
-| Zinit 插件和工具 | `zinit update` |
-
-它们互相独立，不要混为一谈。
-
-## 更新配置
+## 公开配置与子模块
 
 ```bash
-cd ~/dotfiles
-git pull --ff-only
-bash dotlink/dotlink link
-exec zsh
+cd "$HOME/dotfiles"
+git status --short
+git submodule status -- config/nvim
+git -C config/nvim status --short
 ```
 
-`--ff-only` 保证不产生意外的 merge commit。如果本地有提交导致无法 fast-forward，先处理本地提交。
-
-`dotlink link` 用于同步新增/删除的映射。如果只是改了文件内容，软链接已经指向源文件，不需要重跑。
-
-`exec zsh` 让新配置生效。
-
-## 更新 Neovim 配置
+最后一条用于已初始化的子模块。先保存主仓库和子模块里的本地改动。然后执行：
 
 ```bash
-cd ~/dotfiles
-git submodule update --init --recursive
+git pull --ff-only && git submodule update --init --recursive -- config/nvim
 ```
 
-这会把 `config/nvim` 拉到主仓库记录的提交。
+如果不能快进，先检查分叉，不要用硬重置代替更新。子模块跟随主仓库记录的提交，不是 Neovim 配置仓库的最新分支。`bash pull.sh` 是另一种选择：快进拉取并同步、更新**所有**声明的子模块（包括 Ranger），不运行 dotlink。单独链接到 `~/nvim` 的用户应在该 checkout 中更新配置。
 
-查看当前版本：
+仅修改源文件内容时无需重建链接；仅新增或变更映射时，先按 [dotlink](../scripts/dotlink.html) 核对整段规则并备份。删除规则不会删除旧链接。核对后可用 `exec zsh` 重载 shell。
 
-```bash
-git submodule status
-# fd9ac81ffd366a7674b71cb3b97daf53b9de06b7 config/nvim (heads/main-6-gfd9ac81)
-```
+## Neovim 二进制与 Zinit 插件
 
-前面的哈希是当前 checkout 的提交。
+`nvim-update` 是独立的用户级稳定版更新器，不更新 Neovim 配置。详见 [nvim-update](../scripts/nvim-update.html)；NixOS 用户应通过自己的系统配置更新。运行 `command -v nvim` 和 `nvim --version` 验证实际使用的二进制。
 
-### 如果子模块有本地修改
-
-```bash
-cd ~/dotfiles/config/nvim
-git status
-```
-
-有修改时 `git submodule update` 会拒绝或覆盖。先决定：提交到 nvim 仓库，还是丢弃。
-
-## 更新 Neovim 本体
-
-```bash
-nvim-update
-```
-
-这是独立的脚本，把编辑器二进制升级到最新稳定版。详见 [nvim-update](../scripts/nvim-update.html)。
-
-验证：
-
-```bash
-nvim --version | head -1
-```
-
-## 更新 Zinit 插件和工具
-
-```zsh
-zinit update
-```
-
-这更新 Zinit 管理的所有插件和从 GitHub Release 下载的二进制。
-
-只更新一个：
-
-```zsh
-zinit update sharkdp/fd
-```
-
-## 完整更新流程
-
-想全部更新时：
-
-```bash
-# 1. 配置
-cd ~/dotfiles
-git pull --ff-only
-
-# 2. Neovim 配置
-git submodule update --init --recursive
-
-# 3. 软链接
-bash dotlink/dotlink link
-
-# 4. Neovim 本体
-nvim-update
-
-# 5. Zinit 插件
-zsh -ic 'zinit update'
-
-# 6. 重载 shell
-exec zsh
-```
+在已加载 Zinit 的交互式 Zsh 中，`zinit update --all` 更新其管理的插件和工具，`zinit update sharkdp/fd` 更新单项；系统包另行管理。
 
 ## 回退
 
-### 配置回退
-
-```bash
-cd ~/dotfiles
-git log --oneline -5
-git checkout <commit> -- <file>
-```
-
-或者整体回退：
-
-```bash
-git reset --hard <commit>
-```
-
-**注意**：`reset --hard` 会丢弃所有本地修改。
-
-### Neovim 本体回退
-
-```bash
-ls ~/.local/opt/neovim/
-ln -sf ~/.local/opt/neovim/0.11.4/bin/nvim ~/.local/bin/nvim
-```
-
-旧版本保留着，改软链接即可。
-
-### Zinit 插件回退
-
-```zsh
-zinit delete <plugin>
-zinit light <plugin>
-```
-
-或者进插件目录手动 checkout 旧提交。
+- **公开配置**：先保存本地改动。从选定提交恢复所需文件，或对已发布且应撤销的提交在干净工作树上使用 `git revert <commit>`。不要把 `git reset --hard` 当作常规回退。若回退的是子模块指针，按新的指针更新子模块。
+- **Neovim 二进制**：仅在确认 `~/.local/bin/nvim` 是更新器管理的链接、且旧版本完整可运行并与配置兼容时，才把它指回已保留的旧版本。不要覆盖其他安装器管理的路径。见 [nvim-update](../scripts/nvim-update.html)。
+- **整个 init 安装**：Git 回退不撤销系统包、服务或登录 shell 变更；完整回滚和局部配置恢复见[清理与回滚](../scripts/cleanup.html)。
 
 ## 维护者更新 Neovim 指针
 
-```bash
-# 1. 在 nvim 仓库提交
-cd ~/nvim
-git add . && git commit -m "..." && git push
-
-# 2. 回 dotfiles 更新指针
-cd ~/dotfiles
-git add config/nvim
-git commit -m "chore: update Neovim submodule"
-git push
-```
-
-第 2 步记录新哈希，其他用户 `git pull` 后才会拿到。
-
-## 检查更新结果
-
-```bash
-# 配置
-git -C ~/dotfiles log -1 --oneline
-
-# 子模块
-git -C ~/dotfiles submodule status
-
-# Neovim
-nvim --version | head -1
-
-# Zinit
-zsh -ic 'zinit list | head -20'
-
-# 软链接
-ls -l ~/.zshrc ~/.config/nvim
-```
-
-## 排错
-
-**`git pull` 失败「not possible to fast-forward」**：本地有提交或分叉。`git log --oneline origin/main..HEAD` 看本地多了什么。
-
-**子模块更新后 Neovim 配置没变**：`readlink -f ~/.config/nvim` 确认链接指向哪。维护者机器可能指向 `~/nvim`。
-
-**`nvim-update` 后插件报错**：新版本可能改 API。`nvim --version` 确认，必要时回退。
-
-**`zinit update` 后命令消失**：某个插件的 release 资产名变了。`zinit delete` 后重新 `zinit light`。
-
-**更新后 shell 启动变慢**：新插件在同步下载。第二次启动应该正常。
+在 `iamcheyan/nvim` 发布配置提交后，在 dotfiles 中将 `config/nvim` checkout 到该已发布提交，检查 `git diff --submodule`，再单独记录 `config/nvim` 的指针变更。不要把子模块工作树中的本地修改当作可发布的指针。
 
 <!-- lang:en -->
 
-> Summary: Four independent paths for updating the configuration, submodules, Neovim itself, and plugins.
+> Summary: Update the public config, Neovim submodule and binary, and Zinit plugins separately; choose the rollback that matches the change.
 
 # Update Process
 
-## The Four Paths
-
-| What to update | Command |
-|---|---|
-| Configuration | `git pull` + `dotlink link` |
-| Neovim configuration | `git submodule update` |
-| Neovim itself | `nvim-update` |
-| Zinit plugins and tools | `zinit update` |
-
-They are independent of one another; do not conflate them.
-
-## Updating the Configuration
+## Public configuration and submodule
 
 ```bash
-cd ~/dotfiles
-git pull --ff-only
-bash dotlink/dotlink link
-exec zsh
+cd "$HOME/dotfiles"
+git status --short
+git submodule status -- config/nvim
+git -C config/nvim status --short
 ```
 
-`--ff-only` guarantees no unexpected merge commits. If local commits prevent a fast-forward, deal with the local commits first.
-
-`dotlink link` syncs newly added or removed mappings. If you only changed file contents, the symlinks already point at the source files and there is no need to rerun it.
-
-`exec zsh` makes the new configuration take effect.
-
-## Updating the Neovim Configuration
+The last command is for an initialized submodule. Save local work in both repositories first. Then run:
 
 ```bash
-cd ~/dotfiles
-git submodule update --init --recursive
+git pull --ff-only && git submodule update --init --recursive -- config/nvim
 ```
 
-This pulls `config/nvim` to the commit recorded by the main repository.
+If fast-forward fails, inspect the divergence; do not substitute a hard reset. The submodule follows the commit recorded by dotfiles, not the latest Neovim config branch. Alternatively, `bash pull.sh` fast-forwards and synchronizes and updates **all** declared submodules (including Ranger); it does not run dotlink. If you link to a separate `~/nvim` checkout, update its config there.
 
-Check the current version:
+Source-only edits do not require relinking. For added or changed mappings, inspect the entire section and back up targets as described in [dotlink](../scripts/dotlink.html). Deleting a rule does not remove an old link. After verifying, use `exec zsh` to reload the shell.
 
-```bash
-git submodule status
-# fd9ac81ffd366a7674b71cb3b97daf53b9de06b7 config/nvim (heads/main-6-gfd9ac81)
-```
+## Neovim binary and Zinit plugins
 
-The hash at the front is the currently checked-out commit.
+`nvim-update` is a separate user-local stable release updater; it does not update Neovim configuration. See [nvim-update](../scripts/nvim-update.html); on NixOS, update through your system configuration. Verify the active binary with `command -v nvim` and `nvim --version`.
 
-### If the submodule has local modifications
+In an interactive Zsh with Zinit loaded, `zinit update --all` updates the plugins and tools it manages; `zinit update sharkdp/fd` updates one. System packages are managed separately.
 
-```bash
-cd ~/dotfiles/config/nvim
-git status
-```
+## Rollback
 
-With modifications present, `git submodule update` will refuse or overwrite. Decide first: commit to the nvim repository, or discard.
+- **Public configuration:** Save local work first. Restore specific files from a chosen commit, or use `git revert <commit>` in a clean worktree to undo a published commit. Do not use `git reset --hard` as routine rollback. If reverting a submodule pointer, update the submodule to the newly recorded commit.
+- **Neovim binary:** Point `~/.local/bin/nvim` back to an older retained release only after verifying that the link is managed by the updater and that the older release runs and is compatible with your config. Do not overwrite paths managed by another installer. See [nvim-update](../scripts/nvim-update.html).
+- **Entire init run:** Git rollback does not undo packages, services, or login-shell changes. See [Cleanup and rollback](../scripts/cleanup.html) for full rollback and partial configuration recovery.
 
-## Updating Neovim Itself
+## Maintainer: update the Neovim pointer
 
-```bash
-nvim-update
-```
-
-This is a standalone script that upgrades the editor binary to the latest stable release. See [nvim-update](../scripts/nvim-update.html) for details.
-
-Verify:
-
-```bash
-nvim --version | head -1
-```
-
-## Updating Zinit Plugins and Tools
-
-```zsh
-zinit update
-```
-
-This updates all plugins managed by Zinit and the binaries downloaded from GitHub Releases.
-
-Update just one:
-
-```zsh
-zinit update sharkdp/fd
-```
-
-## The Full Update Flow
-
-To update everything:
-
-```bash
-# 1. 配置
-cd ~/dotfiles
-git pull --ff-only
-
-# 2. Neovim 配置
-git submodule update --init --recursive
-
-# 3. 软链接
-bash dotlink/dotlink link
-
-# 4. Neovim 本体
-nvim-update
-
-# 5. Zinit 插件
-zsh -ic 'zinit update'
-
-# 6. 重载 shell
-exec zsh
-```
-
-## Rolling Back
-
-### Rolling back the configuration
-
-```bash
-cd ~/dotfiles
-git log --oneline -5
-git checkout <commit> -- <file>
-```
-
-Or roll back wholesale:
-
-```bash
-git reset --hard <commit>
-```
-
-**Note**: `reset --hard` discards all local modifications.
-
-### Rolling back Neovim itself
-
-```bash
-ls ~/.local/opt/neovim/
-ln -sf ~/.local/opt/neovim/0.11.4/bin/nvim ~/.local/bin/nvim
-```
-
-Old versions are kept; just change the symlink.
-
-### Rolling back Zinit plugins
-
-```zsh
-zinit delete <plugin>
-zinit light <plugin>
-```
-
-Or enter the plugin directory and manually check out an older commit.
-
-## Maintainers Updating the Neovim Pointer
-
-```bash
-# 1. 在 nvim 仓库提交
-cd ~/nvim
-git add . && git commit -m "..." && git push
-
-# 2. 回 dotfiles 更新指针
-cd ~/dotfiles
-git add config/nvim
-git commit -m "chore: update Neovim submodule"
-git push
-```
-
-Step 2 records the new hash; only after other users `git pull` will they receive it.
-
-## Checking the Update Result
-
-```bash
-# 配置
-git -C ~/dotfiles log -1 --oneline
-
-# 子模块
-git -C ~/dotfiles submodule status
-
-# Neovim
-nvim --version | head -1
-
-# Zinit
-zsh -ic 'zinit list | head -20'
-
-# 软链接
-ls -l ~/.zshrc ~/.config/nvim
-```
-
-## Troubleshooting
-
-**`git pull` fails with "not possible to fast-forward"**: there are local commits or a divergence. Use `git log --oneline origin/main..HEAD` to see what local commits exist.
-
-**The Neovim configuration did not change after the submodule update**: use `readlink -f ~/.config/nvim` to confirm where the link points. A maintainer's machine may point at `~/nvim`.
-
-**Plugins error after `nvim-update`**: the new version may have changed APIs. Confirm with `nvim --version`, and roll back if necessary.
-
-**Commands disappear after `zinit update`**: a plugin's release asset name changed. Do `zinit delete` and then `zinit light` again.
-
-**The shell starts slowly after an update**: a new plugin is downloading synchronously. The second start should be normal.
+After publishing a config commit in `iamcheyan/nvim`, check out that published commit at `config/nvim`, review `git diff --submodule`, and record the pointer change in dotfiles separately. Local edits in a submodule worktree are not a publishable pointer.
 
 <!-- lang:ja -->
 
-> 要約：設定・サブモジュール・Neovim 本体・プラグインを更新する 4 つの独立した経路。
+> 要約：公開設定、Neovim サブモジュールと実行ファイル、Zinit プラグインを別々に更新し、変更に合った戻し方を選ぶ。
 
 # 更新手順
 
-## 4 つの経路
-
-| 更新対象 | コマンド |
-|---|---|
-| 設定 | `git pull` + `dotlink link` |
-| Neovim 設定 | `git submodule update` |
-| Neovim 本体 | `nvim-update` |
-| Zinit プラグインとツール | `zinit update` |
-
-これらは互いに独立しているため、混同しないでください。
-
-## 設定の更新
+## 公開設定とサブモジュール
 
 ```bash
-cd ~/dotfiles
-git pull --ff-only
-bash dotlink/dotlink link
-exec zsh
+cd "$HOME/dotfiles"
+git status --short
+git submodule status -- config/nvim
+git -C config/nvim status --short
 ```
 
-`--ff-only` は予期しないマージコミットの発生を防ぎます。ローカルのコミットが原因で fast-forward できない場合は、先にローカルのコミットを処理します。
-
-`dotlink link` は追加・削除されたマッピングを同期します。ファイルの内容だけを変更した場合は、シンボリックリンクはすでにソースファイルを指しているので、再実行は不要です。
-
-`exec zsh` で新しい設定を有効化します。
-
-## Neovim 設定の更新
+最後のコマンドは初期化済みのサブモジュール向けです。先に両リポジトリで未保存の作業を保全し、次を実行します。
 
 ```bash
-cd ~/dotfiles
-git submodule update --init --recursive
+git pull --ff-only && git submodule update --init --recursive -- config/nvim
 ```
 
-これにより `config/nvim` がメインリポジトリが記録しているコミットに引き上げられます。
+早送りできない場合は分岐を確認し、ハードリセットで代用しないでください。サブモジュールは Neovim 設定の最新ブランチではなく、dotfiles が記録したコミットにそろいます。`bash pull.sh` でも早送り更新でき、Ranger を含め**すべて**の宣言済みサブモジュールを同期・更新しますが、dotlink は実行しません。別の `~/nvim` へリンクしている場合はそちらで設定を更新します。
 
-現在のバージョンを確認：
+リンク元のファイル内容だけの変更なら、リンクの再作成は不要です。規則を追加・変更したときだけ、[dotlink](../scripts/dotlink.html) に従ってセクション全体を確認し、対象をバックアップします。規則の削除だけでは既存リンクは消えません。確認後、`exec zsh` でシェルを読み直せます。
 
-```bash
-git submodule status
-# fd9ac81ffd366a7674b71cb3b97daf53b9de06b7 config/nvim (heads/main-6-gfd9ac81)
-```
+## Neovim 本体と Zinit プラグイン
 
-先頭のハッシュが現在チェックアウトされているコミットです。
+`nvim-update` は安定版の実行ファイルをユーザー領域で更新するもので、Neovim の設定更新とは別です。[nvim-update](../scripts/nvim-update.html) を参照してください。NixOS ではシステム設定で更新します。実際の実行ファイルは `command -v nvim` と `nvim --version` で確認します。
 
-### サブモジュールにローカルの変更がある場合
-
-```bash
-cd ~/dotfiles/config/nvim
-git status
-```
-
-変更があると `git submodule update` は拒否するか上書きします。先に判断してください：nvim リポジトリにコミットするか、破棄するか。
-
-## Neovim 本体の更新
-
-```bash
-nvim-update
-```
-
-エディタのバイナリを最新安定版に更新する独立したスクリプトです。詳しくは [nvim-update](../scripts/nvim-update.html) を参照してください。
-
-検証：
-
-```bash
-nvim --version | head -1
-```
-
-## Zinit プラグインとツールの更新
-
-```zsh
-zinit update
-```
-
-Zinit が管理するすべてのプラグインと、GitHub Release からダウンロードしたバイナリを更新します。
-
-1 つだけ更新する場合：
-
-```zsh
-zinit update sharkdp/fd
-```
-
-## 完全な更新フロー
-
-すべて更新したい場合：
-
-```bash
-# 1. 配置
-cd ~/dotfiles
-git pull --ff-only
-
-# 2. Neovim 配置
-git submodule update --init --recursive
-
-# 3. 软链接
-bash dotlink/dotlink link
-
-# 4. Neovim 本体
-nvim-update
-
-# 5. Zinit 插件
-zsh -ic 'zinit update'
-
-# 6. 重载 shell
-exec zsh
-```
+Zinit を読み込んだ対話型 Zsh では、`zinit update --all` で管理対象のプラグインとツールを、`zinit update sharkdp/fd` で個別の項目を更新できます。システムパッケージは別に管理します。
 
 ## ロールバック
 
-### 設定のロールバック
+- **公開設定:** まずローカルの作業を退避します。必要なファイルだけを指定コミットから復元するか、公開済みの変更を取り消すならクリーンな作業ツリーで `git revert <commit>` を使います。通常の回復手段として `git reset --hard` は使わないでください。サブモジュールの参照を戻したら、そのコミットにサブモジュールを更新します。
+- **Neovim 本体:** `~/.local/bin/nvim` が更新スクリプト管理下にあり、保存済みの旧版が動作し、設定と互換性があることを確認してからリンクを戻します。他のインストーラーが管理するパスを上書きしないでください。[nvim-update](../scripts/nvim-update.html) を参照してください。
+- **init 全体:** Git ではパッケージ、サービス、ログインシェルの変更は戻せません。完全な巻き戻しと部分的な設定復元は[クリーンアップとロールバック](../scripts/cleanup.html)を参照してください。
 
-```bash
-cd ~/dotfiles
-git log --oneline -5
-git checkout <commit> -- <file>
-```
+## メンテナー向け：Neovim の参照を更新する
 
-または全体をロールバック：
-
-```bash
-git reset --hard <commit>
-```
-
-**注意**：`reset --hard` はすべてのローカルの変更を破棄します。
-
-### Neovim 本体のロールバック
-
-```bash
-ls ~/.local/opt/neovim/
-ln -sf ~/.local/opt/neovim/0.11.4/bin/nvim ~/.local/bin/nvim
-```
-
-古いバージョンは残っているので、シンボリックリンクを張り替えるだけです。
-
-### Zinit プラグインのロールバック
-
-```zsh
-zinit delete <plugin>
-zinit light <plugin>
-```
-
-またはプラグインのディレクトリに入り、手動で古いコミットを checkout します。
-
-## メンテナーによる Neovim ポインタの更新
-
-```bash
-# 1. 在 nvim 仓库提交
-cd ~/nvim
-git add . && git commit -m "..." && git push
-
-# 2. 回 dotfiles 更新指针
-cd ~/dotfiles
-git add config/nvim
-git commit -m "chore: update Neovim submodule"
-git push
-```
-
-第 2 ステップで新しいハッシュを記録します。他のユーザーは `git pull` して初めてそれを受け取ります。
-
-## 更新結果の確認
-
-```bash
-# 配置
-git -C ~/dotfiles log -1 --oneline
-
-# 子模块
-git -C ~/dotfiles submodule status
-
-# Neovim
-nvim --version | head -1
-
-# Zinit
-zsh -ic 'zinit list | head -20'
-
-# 软链接
-ls -l ~/.zshrc ~/.config/nvim
-```
-
-## トラブルシューティング
-
-**`git pull` が「not possible to fast-forward」で失敗する**：ローカルにコミットがあるか分岐しています。`git log --oneline origin/main..HEAD` でローカルに何があるか確認します。
-
-**サブモジュール更新後に Neovim 設定が変わらない**：`readlink -f ~/.config/nvim` でリンクがどこを指しているか確認します。メンテナーのマシンは `~/nvim` を指している可能性があります。
-
-**`nvim-update` 後にプラグインがエラーになる**：新しいバージョンが API を変更した可能性があります。`nvim --version` で確認し、必要ならロールバックします。
-
-**`zinit update` 後にコマンドが消える**：プラグインの release アセット名が変わりました。`zinit delete` してから `zinit light` し直します。
-
-**更新後に shell の起動が遅くなる**：新しいプラグインが同期的にダウンロードしています。2 回目の起動は正常なはずです。
+`iamcheyan/nvim` で設定のコミットを公開してから `config/nvim` をその公開コミットに切り替え、`git diff --submodule` を確認します。dotfiles には参照先の変更だけを記録します。サブモジュール内で未コミットの変更を行っても、他の利用者には届きません。

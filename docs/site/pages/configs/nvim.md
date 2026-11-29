@@ -29,7 +29,7 @@ git submodule status
 
 ## 初始化
 
-新克隆的仓库里 `config/nvim` 是空目录：
+完整运行 `bash init.sh` 会初始化子模块并调用 `config/nvim/init.sh`。公开配置需要 Neovim **0.12+** 和 Tree-sitter CLI **0.26.1+**。若只想检出子模块、不安装依赖，可运行：
 
 ```bash
 cd ~/dotfiles
@@ -54,7 +54,7 @@ fi
 
 | 条件 | 链接目标 |
 |---|---|
-| 有 `~/nvim` 且 origin 是本仓库 | `~/nvim` |
+| `~/nvim/init.lua` 存在且 origin 匹配公开的 `iamcheyan/nvim` | `~/nvim` |
 | 其它情况 | `~/dotfiles/config/nvim` |
 
 ### 维护者路径
@@ -112,7 +112,7 @@ git commit -m "chore: bump nvim"
 | | Neovim 本体 | Neovim 配置 |
 |---|---|---|
 | 是什么 | 编辑器二进制 | Lua 配置和插件 |
-| 谁管理 | `install_nvim.sh` / `nvim-update` | 子模块 `config/nvim` |
+| 谁管理 | `config/nvim/init.sh` / 系统包管理器 / `nvim-update` | 子模块 `config/nvim` |
 | 更新方式 | `nvim-update` | `git submodule update` |
 
 升级编辑器用 `nvim-update`，更新配置用子模块。两者独立。
@@ -187,7 +187,7 @@ This hash determines which version of the Neovim configuration you get.
 
 ## Initialization
 
-In a freshly cloned repository, `config/nvim` is an empty directory:
+A full `bash init.sh` initializes the submodule and calls `config/nvim/init.sh`. The public configuration requires **Neovim 0.12+** and **Tree-sitter CLI 0.26.1+**. To check out the submodule without installing dependencies, run:
 
 ```bash
 cd ~/dotfiles
@@ -212,7 +212,7 @@ fi
 
 | Condition | Link target |
 |---|---|
-| `~/nvim` exists and its origin is this repository | `~/nvim` |
+| `~/nvim/init.lua` exists and origin matches public `iamcheyan/nvim` | `~/nvim` |
 | Any other case | `~/dotfiles/config/nvim` |
 
 ### Maintainer Path
@@ -270,7 +270,7 @@ Two things that are easy to confuse:
 | | Neovim itself | Neovim configuration |
 |---|---|---|
 | What it is | The editor binary | Lua configuration and plugins |
-| Managed by | `install_nvim.sh` / `nvim-update` | The `config/nvim` submodule |
+| Managed by | `config/nvim/init.sh` / system package manager / `nvim-update` | The `config/nvim` submodule |
 | How to update | `nvim-update` | `git submodule update` |
 
 Use `nvim-update` to upgrade the editor and the submodule to update the configuration. The two are independent.
@@ -345,7 +345,7 @@ git submodule status
 
 ## 初期化
 
-新しくクローンしたリポジトリでは `config/nvim` は空のディレクトリです：
+通常の `bash init.sh` はサブモジュールを初期化し、`config/nvim/init.sh` を実行します。公開設定には **Neovim 0.12+** と **Tree-sitter CLI 0.26.1+** が必要です。依存ツールをインストールせずにサブモジュールだけを取得するには、次を実行します。
 
 ```bash
 cd ~/dotfiles
@@ -370,7 +370,7 @@ fi
 
 | 条件 | リンク先 |
 |---|---|
-| `~/nvim` があり、その origin が本リポジトリ | `~/nvim` |
+| `~/nvim/init.lua` があり、origin が公開の `iamcheyan/nvim` に一致 | `~/nvim` |
 | その他の場合 | `~/dotfiles/config/nvim` |
 
 ### メンテナーの経路
@@ -428,7 +428,7 @@ git commit -m "chore: bump nvim"
 | | Neovim 本体 | Neovim 設定 |
 |---|---|---|
 | 何であるか | エディタのバイナリ | Lua 設定とプラグイン |
-| 誰が管理するか | `install_nvim.sh` / `nvim-update` | サブモジュール `config/nvim` |
+| 誰が管理するか | `config/nvim/init.sh` / システムのパッケージマネージャー / `nvim-update` | サブモジュール `config/nvim` |
 | 更新方法 | `nvim-update` | `git submodule update` |
 
 エディタのアップグレードは `nvim-update`、設定の更新はサブモジュールで行います。両者は独立しています。

@@ -24,9 +24,7 @@ function zvm_after_init() {
 
 ### lucid 的作用
 
-`lucid` 让插件加载时不立刻绑定键位。原因是 zsh-vi-mode 会重置整个键位表，如果它先执行，后面插件的 `bindkey` 可能被覆盖。
-
-加了 `lucid` 后，实际初始化推迟到 `zshrc` 加载完毕，此时其它插件已经设置好键位。
+`lucid` 仅抑制 Zinit 的加载提示，不推迟插件加载或键位绑定。vi-mode 自己初始化键位，`zvm_after_init` 在这一步之后补上仓库的绑定。
 
 ### ZVM_LINE_INIT_MODE
 
@@ -106,7 +104,7 @@ zvm_bindkey viins '^[OA' atuin-up-search
 | 键 | 动作 |
 |---|---|
 | `k` / `j`（普通模式） | 上一条 / 下一条历史 |
-| `↑` / `↓`（插入模式） | 交给 Atuin（本仓库配置） |
+| `↑`（插入模式） | 绑定到 `atuin-up-search`；需要 Atuin 集成 |
 | `/` | 反向搜索历史 |
 | `?` | 正向搜索历史 |
 
@@ -153,7 +151,7 @@ bindkey '^[[A'
 
 **`Esc` 没反应**：可能被终端或 tmux 拦截。在 tmux 里检查 `escape-time`。
 
-**键位被别的插件覆盖**：检查 vi-mode 是否在其它插件之前加载。`lucid` 参数是必需的。
+**键位被别的插件覆盖**：等第一个提示符显示后，用 `bindkey -M viins` 检查绑定；需要在 vi-mode 初始化后设置的键位，放在 `zvm_after_init` 中。
 
 **`ciw` 之类文本对象不工作**：这些是 vi-mode 提供的，如果失效说明插件没真正初始化。`zinit list | grep vi-mode` 确认。
 
@@ -185,9 +183,7 @@ function zvm_after_init() {
 
 ### What lucid Does
 
-`lucid` prevents the plugin from binding keys immediately upon load. The reason is that zsh-vi-mode resets the entire keymaps; if it runs first, the `bindkey` calls of later plugins may be overwritten.
-
-With `lucid`, the actual initialization is deferred until `zshrc` has finished loading, by which time the other plugins have already set up their keybindings.
+`lucid` only suppresses Zinit's load message; it does not defer plugin loading or key bindings. vi-mode initializes its keymaps itself, and `zvm_after_init` applies this repository's bindings afterwards.
 
 ### ZVM_LINE_INIT_MODE
 
@@ -267,7 +263,7 @@ The two escape sequences correspond to different terminals' up-arrow encodings; 
 | Key | Action |
 |---|---|
 | `k` / `j` (normal mode) | Previous / next history entry |
-| `↑` / `↓` (insert mode) | Handed to Atuin (this repo's configuration) |
+| `↑` (insert mode) | Bound to `atuin-up-search`; requires Atuin integration |
 | `/` | Search history backward |
 | `?` | Search history forward |
 
@@ -314,7 +310,7 @@ bindkey '^[[A'
 
 **`Esc` does nothing**: it may be intercepted by the terminal or tmux. Inside tmux, check `escape-time`.
 
-**Keybindings overwritten by another plugin**: check whether vi-mode loads before the other plugins. The `lucid` parameter is required.
+**Keybindings overwritten by another plugin**: after the first prompt appears, inspect `bindkey -M viins`. Put bindings that must run after vi-mode initializes in `zvm_after_init`.
 
 **Text objects like `ciw` do not work**: these come from vi-mode; if they fail, the plugin was not really initialized. Confirm with `zinit list | grep vi-mode`.
 
@@ -346,9 +342,7 @@ function zvm_after_init() {
 
 ### lucid の役割
 
-`lucid` は、プラグインの読み込み時にすぐキーバインドしないようにします。理由は、zsh-vi-mode がキーマップ全体をリセットするためです。先に実行されると、後続のプラグインの `bindkey` が上書きされる可能性があります。
-
-`lucid` を付けると実際の初期化は `zshrc` の読み込み完了まで延期され、その時点では他のプラグインがすでにキーバインドを設定し終えています。
+`lucid` は Zinit の読み込みメッセージを抑えるだけで、読み込みやキー設定を遅延させません。vi-mode 自身がキーマップを初期化した後、`zvm_after_init` がこのリポジトリのキー設定を追加します。
 
 ### ZVM_LINE_INIT_MODE
 
@@ -428,7 +422,7 @@ zvm_bindkey viins '^[OA' atuin-up-search
 | キー | 動作 |
 |---|---|
 | `k` / `j`（ノーマルモード） | 前 / 次の履歴 |
-| `↑` / `↓`（挿入モード） | Atuin に任せる（本リポジトリの設定） |
+| `↑`（挿入モード） | `atuin-up-search` に割り当て。Atuin 連携が必要 |
 | `/` | 履歴を後方検索 |
 | `?` | 履歴を前方検索 |
 
@@ -475,6 +469,6 @@ bindkey '^[[A'
 
 **`Esc` が反応しない**：ターミナルや tmux に横取りされている可能性があります。tmux 内では `escape-time` を確認します。
 
-**キーバインドが他のプラグインに上書きされる**：vi-mode が他のプラグインより先に読み込まれているか確認します。`lucid` パラメータは必須です。
+**キーバインドが他のプラグインに上書きされる**：最初のプロンプトが表示された後で `bindkey -M viins` を確認します。vi-mode の初期化後に必要なキー設定は `zvm_after_init` に置きます。
 
 **`ciw` などのテキストオブジェクトが動かない**：これらは vi-mode が提供するものです。効かない場合はプラグインが本当に初期化されていません。`zinit list | grep vi-mode` で確認します。
