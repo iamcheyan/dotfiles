@@ -42,7 +42,7 @@ Neovim 配置仓库。只想安装 Neovim 的用户也可以直接克隆该仓�
   * `Zoxide`（`z`）：智能目录学习与快速跳转。
 * **现代 CLI 替换传统命令**：
   * `ls` $\rightarrow$ `eza`（带色彩与图标的高颜值文件列表，支持 `l`, `ll`, `la`）
-  * `cat` $\rightarrow$ `bat`（带语法高亮与行号的文件查看器）
+  * `cat` $\rightarrow$ `bat`（带语法高亮与行号的文件查看器）；另有 [`safecat`](tools/README.md#safecat脱敏预览配置) 用于脱敏预览配置文件
   * `find` $\rightarrow$ `fd` / `grep` $\rightarrow$ `ripgrep`（千百倍极速文本与文件检索）
 
 ### 3.  开箱即用的专业自管 Neovim（基于 lazy.nvim）
