@@ -138,11 +138,11 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 1. Prefix + [              进入 copy mode
 2. Space / v               开始选择（vi 模式）
 3. hjkl 移动                扩展选区
-4. Enter 或 y               复制并退出
-5. 到其它应用 Ctrl+V         粘贴
+4. Enter 或 y               复制，留在当前滚动位置
+5. q                       需要时退出复制模式，返回实时输出
 ```
 
-第 4 步用 `y` 是 yank 插件提供的；用 `Enter` 则只进 tmux 缓冲区，不进系统剪贴板（取决于版本）。
+当前配置的 `Enter`、`y` 和鼠标拖选松手都使用同一剪贴板辅助脚本。在复制模式内，复制会清掉选区但不会退出；`Alt+y` 仍会退出并粘贴到当前 pane。
 
 ## 依赖项
 
@@ -317,14 +317,14 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 ## Typical workflow
 
 ```text
-1. Prefix + [              进入 copy mode
-2. Space / v               开始选择（vi 模式）
-3. hjkl 移动                扩展选区
-4. Enter 或 y               复制并退出
-5. 到其它应用 Ctrl+V         粘贴
+1. Prefix + [              Enter copy mode
+2. Space                   Start a selection (vi mode)
+3. h/j/k/l                 Extend the selection
+4. Enter or y              Copy without moving the viewport
+5. q                       Return to live output when ready
 ```
 
-Step 4's `y` is provided by the yank plugin; using `Enter` puts the text only into the tmux buffer, not the system clipboard (depending on the version).
+`Enter`, `y`, and mouse drag release all use the same clipboard helper. In copy mode, copying clears the selection without exiting; `Alt+y` still exits and pastes into the current pane.
 
 ## Dependencies
 
@@ -499,14 +499,14 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 ## Typical workflow
 
 ```text
-1. Prefix + [              进入 copy mode
-2. Space / v               开始选择（vi 模式）
-3. hjkl 移动                扩展选区
-4. Enter 或 y               复制并退出
-5. 到其它应用 Ctrl+V         粘贴
+1. Prefix + [              コピーモードに入る
+2. Space                   選択を始める（vi モード）
+3. h/j/k/l                 選択範囲を広げる
+4. Enter または y           現在のスクロール位置のままコピーする
+5. q                       必要なときに通常の表示に戻る
 ```
 
-第 4 手順の `y` は yank プラグインが提供するものです。`Enter` を使うと tmux バッファに入るだけで、システムクリップボードには入りません（バージョンによります）。
+`Enter`、`y`、マウスドラッグ後のボタン解放は同じクリップボード用スクリプトを使います。コピーモードでは選択範囲だけを解除し、表示位置を維持します。`Alt+y` は従来どおりコピーモードを終了し、現在の pane に貼り付けます。
 
 ## 依存関係
 
