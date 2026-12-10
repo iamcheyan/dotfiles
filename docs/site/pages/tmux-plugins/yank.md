@@ -144,6 +144,8 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 
 当前配置的 `Enter`、`y` 和鼠标拖选松手都使用同一剪贴板辅助脚本。在复制模式内，复制会清掉选区但不会退出；`Alt+y` 仍会退出并粘贴到当前 pane。
 
+复制后停在旧行时，日志进程仍在后台输出。tmux 收到尚未显示的新内容后，状态栏出现 `[+log]`；可以继续选取旧行，按 `q` 才返回实时输出并清除提示。状态栏按 tmux 的刷新周期更新，提示可能延迟几秒。
+
 ## 依赖项
 
 | 依赖 | 用途 | 安装 |
@@ -326,6 +328,8 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 
 `Enter`, `y`, and mouse drag release all use the same clipboard helper. In copy mode, copying clears the selection without exiting; `Alt+y` still exits and pastes into the current pane.
 
+While the old lines remain in view, the log process continues writing in the background. When tmux receives output that is not shown in copy mode, `[+log]` appears in the status bar. You can select more old text; press `q` to return to live output and clear the indicator. The badge follows tmux's status refresh interval, so it may appear a few seconds later.
+
 ## Dependencies
 
 | Dependency | Used for | Install |
@@ -507,6 +511,8 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 ```
 
 `Enter`、`y`、マウスドラッグ後のボタン解放は同じクリップボード用スクリプトを使います。コピーモードでは選択範囲だけを解除し、表示位置を維持します。`Alt+y` は従来どおりコピーモードを終了し、現在の pane に貼り付けます。
+
+古い行を表示したままでもログのプロセスは背後で出力を続けます。コピーモードでまだ表示していない出力を tmux が受け取ると、ステータスバーに `[+log]` が現れます。引き続き古い行を選択でき、`q` でライブ出力に戻ると表示は消えます。表示の更新は tmux のステータス更新間隔に従うため、数秒遅れる場合があります。
 
 ## 依存関係
 

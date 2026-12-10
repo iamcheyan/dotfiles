@@ -28,6 +28,8 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 三行真彩色配置缺一不可。只有 `default-terminal` 时，Neovim 的 `termguicolors` 可能不生效。
 
+复制模式中如果 pane 收到尚未显示的新日志，`status-right` 会通过 `pane_unseen_changes` 显示 `[+log]`。旧行仍保持在阅读位置，按 `q` 返回实时输出并清除提示。
+
 ## 鼠标与键位
 
 ```tmux
@@ -279,6 +281,8 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 All three true-color settings are required. With only `default-terminal`, Neovim's `termguicolors` may not work.
 
+In copy mode, `status-right` uses `pane_unseen_changes` to show `[+log]` when new log output has not been shown. The old lines stay in view; press `q` to return to live output and clear the indicator.
+
 ## Mouse and Keys
 
 ```tmux
@@ -525,6 +529,8 @@ set -g status-style "bg=#13a10e,fg=#000000"
 | `status-style` | 緑背景に黒文字を使い、tmux のステータスバーを見分けやすくします |
 
 真のカラー設定 3 行はすべて必要です。`default-terminal` だけでは、Neovim の `termguicolors` が動作しない場合があります。
+
+コピーモード中にまだ表示していないログの出力があれば、`status-right` は `pane_unseen_changes` を使って `[+log]` を表示します。古い行は表示位置に残り、`q` でライブ出力に戻ると表示は消えます。
 
 ## マウスとキー
 
