@@ -16,13 +16,17 @@
 
 set -u
 
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+. "$SCRIPT_DIR/tmux-ui-language.sh"
+
 CLIPBOARD_TMP="${TMPDIR:-/tmp}/tmux-clipboard-copy.$$"
 trap 'rm -f "$CLIPBOARD_TMP"' EXIT INT TERM
 cat > "$CLIPBOARD_TMP"
 
 debug() {
     if [ "${TMUX_CLIPBOARD_DEBUG:-0}" = "1" ]; then
-        printf 'tmux-clipboard-copy: %s\n' "$1" >&2
+        dotfiles_tmux_msg clipboard_prefix >&2
+        dotfiles_tmux_msg "$@" >&2
     fi
 }
 
@@ -116,15 +120,16 @@ backend_order() {
 rc=1
 for backend in $(backend_order); do
     if run_backend "$backend"; then
-        debug "copied with $backend"
+        debug clipboard_copied "$backend"
         rc=0
         break
     fi
-    debug "backend $backend unavailable or failed"
+    debug clipboard_failed "$backend"
 done
 
 if [ "$rc" -ne 0 ]; then
-    printf 'tmux-clipboard-copy: no working clipboard backend (wsl/wayland/x11/mac)\n' >&2
+    dotfiles_tmux_msg clipboard_prefix >&2
+    dotfiles_tmux_msg clipboard_none >&2
 fi
 
 exit "$rc"

@@ -2,6 +2,8 @@
 
 `tmux.conf`、`restore.conf`、`restore-hooks.conf` 与 `scripts/` 均由 dotlink 部署到 `~/.config/tmux/`。独立克隆 dotfiles 后执行 `bash init.sh`，无需 chezmoi 即可安装 TPM、插件并使用会话持久化。
 
+界面默认英文。`Prefix + L` 可即时选择中文、日文或英文；也可运行 `bash "$HOME/dotfiles/scripts/tmux-language" zh`。选择写入本机 `~/.config/tmux/language.conf`，不会提交到公开仓库；已运行的 tmux server 同步更新，新会话自动读取。翻译目录位于 `scripts/lang/`。翻译覆盖本仓库维护的状态栏、菜单、确认提示和辅助脚本；第三方插件自带的界面保持上游原文。
+
 - `restore.conf`：15 分钟定时保存、编辑器与可选 Agent 进程恢复设置。
 - `restore-hooks.conf`：退出时避免空会话覆盖有效快照，创建会话时选择有效快照恢复。
 - `scripts/continuum_save_wrapper.sh`：让无 attached client 的定时保存覆盖全部会话。

@@ -2,10 +2,16 @@
 # Permanently destroy one tmux session and its tmux-persist snapshots.
 set -euo pipefail
 
-session=${1:?usage: tmux-destroy-session SESSION}
+source "$(dirname -- "$0")/tmux-ui-language.sh"
+
+if [[ $# -eq 0 || -z "$1" ]]; then
+  dotfiles_tmux_msg destroy_usage >&2
+  exit 1
+fi
+session=$1
 plugin_dir="$HOME/.config/tmux/plugins/tmux-persist/scripts"
 if [[ ! -r "$plugin_dir/variables.sh" || ! -r "$plugin_dir/helpers.sh" ]]; then
-  printf 'tmux-destroy-session: tmux-persist helpers are unavailable; refusing to kill %s\n' "$session" >&2
+  dotfiles_tmux_msg destroy_helpers "$session" >&2
   exit 1
 fi
 
@@ -15,7 +21,7 @@ source "$plugin_dir/variables.sh"
 source "$plugin_dir/helpers.sh"
 dir=$(persist_dir)
 safe_session=$(_sanitize_session_for_path "$session")
-[[ -d "$dir" ]] || { printf 'tmux-destroy-session: snapshot directory is absent; refusing to kill %s\n' "$session" >&2; exit 1; }
+[[ -d "$dir" ]] || { dotfiles_tmux_msg destroy_snapshots "$session" >&2; exit 1; }
 
 shopt -s nullglob
 snapshots=("$dir/${safe_session}_"????????T??????.*)

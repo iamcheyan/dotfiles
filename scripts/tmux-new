@@ -2,6 +2,8 @@
 # Start or attach to a tmux session, recovering only a confirmed stale server.
 set -u
 
+source "$(dirname -- "$0")/tmux-ui-language.sh"
+
 socket_dir="${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)"
 socket="$socket_dir/default"
 
@@ -20,22 +22,22 @@ if [[ -S "$socket" ]] && ! tmux -S "$socket" list-sessions >/dev/null 2>&1; then
         sleep 0.05
       done
       if kill -0 "$listener" 2>/dev/null; then
-        echo "tmux recovery failed: stale server $listener is still running" >&2
+        dotfiles_tmux_msg recovery_running "$listener" >&2
         exit 1
       fi
     else
-      echo "tmux recovery skipped: server $listener has connected clients ($clients)" >&2
+      dotfiles_tmux_msg recovery_clients "$listener" "$clients" >&2
       exit 1
     fi
     # A dead server leaves a socket inode but no kernel listener. Removing
     # that orphaned inode lets tmux bind the same default socket again.
     if [[ ! -S "$socket" ]] || ss -xlpn 2>/dev/null | awk -v path="$socket" '$5 == path { found = 1 } END { exit !found }'; then
-      echo "tmux recovery skipped: socket listener could not be safely identified" >&2
+      dotfiles_tmux_msg recovery_listener >&2
       exit 1
     fi
     rm -f -- "$socket"
     if [[ -e "$socket" || -S "$socket" ]]; then
-      echo "tmux recovery failed: could not remove orphaned socket $socket" >&2
+      dotfiles_tmux_msg recovery_socket "$socket" >&2
       exit 1
     fi
   fi

@@ -10,6 +10,16 @@
 | 部署目标 | `~/.config/tmux/tmux.conf` |
 | 是否自动链接 | 是 |
 
+## 界面语言
+
+tmux 界面默认英文。按 `Prefix + L` 打开语言菜单，选择 `English`、`中文` 或 `日本語`；选择会立即应用，并保存在本机的 `~/.config/tmux/language.conf`，新会话也会沿用。也可在终端运行：
+
+```bash
+bash "$HOME/dotfiles/scripts/tmux-language" zh  # 中文；en 为英文，ja 为日文
+```
+
+手动设置时，`language.conf` 只需一行 `set -g @dotfiles_lang ja`，然后按 `Prefix + r` 重载配置。它是本机偏好文件，不加入公开仓库。本仓库维护的状态栏、复制提示、右键与 Alt+右键菜单、确认提示和辅助命令会跟随语言选择；TPM、tmux-notify、tmux-fzf 等第三方插件的原生界面不在翻译范围内。
+
 ## 终端能力
 
 ```tmux
@@ -28,7 +38,7 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 三行真彩色配置缺一不可。只有 `default-terminal` 时，Neovim 的 `termguicolors` 可能不生效。
 
-进入复制模式后，状态栏右侧暂时隐藏 pane 标题与时间，改为显示旧行固定、是否有新日志，以及 `q` 返回最新、`y` 再复制的提示。`pane_unseen_changes` 检测到后台新输出时，会显示「复制中 · 后台有新日志 · q看最新 · y再复制」；窗口窄于 72 列时改为「新日志待看 · q回实时」。按 `q` 返回实时输出后，标题与时间恢复。
+进入复制模式后，状态栏右侧暂时隐藏 pane 标题与时间，改用英文提示。`pane_unseen_changes` 检测到后台新输出时显示 `COPY MODE | New logs in background | q: live | y: copy`；否则显示 `COPY MODE | View held | q: live | y: copy`。窗口窄于 72 列时分别缩短为 `NEW LOGS | q: live` 和 `COPY MODE | q: live`。按 `q` 返回实时输出后，标题与时间恢复。
 
 ## 鼠标与键位
 
@@ -263,6 +273,16 @@ tmux show -g default-terminal                 # 查单个
 | Deployment target | `~/.config/tmux/tmux.conf` |
 | Automatically linked | Yes |
 
+## Interface Language
+
+The tmux interface defaults to English. Press `Prefix + L` and choose `English`, `中文`, or `日本語`. The selection takes effect immediately and is saved in the local `~/.config/tmux/language.conf` for new sessions. You can also run:
+
+```bash
+bash "$HOME/dotfiles/scripts/tmux-language" ja  # Japanese; use en or zh for English or Chinese
+```
+
+For manual configuration, put the single line `set -g @dotfiles_lang ja` in `language.conf` and press `Prefix + r` to reload. This local preference is not tracked in the public repository. Repository-owned status text, copy hints, right-click and Alt+right-click menus, confirmations, and helper messages follow the selection. Native UI from third-party plugins such as TPM, tmux-notify, and tmux-fzf remains in the language supplied by each plugin.
+
 ## Terminal Capabilities
 
 ```tmux
@@ -281,7 +301,7 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 All three true-color settings are required. With only `default-terminal`, Neovim's `termguicolors` may not work.
 
-In copy mode, the right side of the status bar temporarily hides the pane title and clock. Instead it explains that the old lines are fixed in place, whether new logs arrived, and how to use `q` to return to live output or `y` to copy again. When `pane_unseen_changes` detects background output, the full hint reads `复制中 · 后台有新日志 · q看最新 · y再复制` (copy mode, new logs, `q` for live output, `y` to copy again). Below 72 columns it becomes `新日志待看 · q回实时`. Leaving copy mode restores the title and clock.
+In copy mode, the right side of the status bar temporarily hides the pane title and clock. `pane_unseen_changes` selects `COPY MODE | New logs in background | q: live | y: copy` when output is pending, or `COPY MODE | View held | q: live | y: copy` otherwise. Below 72 columns these shorten to `NEW LOGS | q: live` and `COPY MODE | q: live`. Leaving copy mode restores the title and clock.
 
 ## Mouse and Keys
 
@@ -512,6 +532,16 @@ Run `tt` from any directory to start an isolated temporary tmux server with its 
 | 配置先 | `~/.config/tmux/tmux.conf` |
 | 自動リンク | はい |
 
+## 表示言語
+
+tmux の表示は既定で英語です。`Prefix + L` で言語メニューを開き、`English`、`中文`、`日本語` から選びます。すぐに反映され、`~/.config/tmux/language.conf` に保存されるため、新しいセッションにも適用されます。コマンドでも変更できます。
+
+```bash
+bash "$HOME/dotfiles/scripts/tmux-language" ja  # 日本語。英語は en、中国語は zh
+```
+
+手動で変更する場合は `language.conf` に `set -g @dotfiles_lang ja` の一行を置き、`Prefix + r` で設定を再読み込みします。これは公開リポジトリでは管理しないローカル設定です。リポジトリが管理するステータス表示、コピー案内、右クリック・Alt+右クリックのメニュー、確認、補助コマンドのメッセージが選択言語に従います。TPM、tmux-notify、tmux-fzf などのサードパーティプラグインが持つ UI は翻訳対象外で、各プラグインの言語のままです。
+
 ## 端末機能
 
 ```tmux
@@ -530,7 +560,7 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 真のカラー設定 3 行はすべて必要です。`default-terminal` だけでは、Neovim の `termguicolors` が動作しない場合があります。
 
-コピーモード中はステータスバー右側の pane タイトルと時刻を一時的に隠し、古い行の表示位置、新しいログの有無、`q` でライブ出力へ戻る操作、`y` での再コピーを案内します。`pane_unseen_changes` が新しい出力を検出すると「复制中 · 后台有新日志 · q看最新 · y再复制」と表示します（コピー中・新着ログ・`q` で最新へ・`y` で再コピー）。72 列未満では「新日志待看 · q回实时」に短縮します。コピーモードを終了するとタイトルと時刻に戻ります。
+コピーモード中はステータスバー右側の pane タイトルと時刻を一時的に隠し、案内を英語で表示します。`pane_unseen_changes` が新しい出力を検出したら `COPY MODE | New logs in background | q: live | y: copy`、まだなければ `COPY MODE | View held | q: live | y: copy` と表示します。72 列未満ではそれぞれ `NEW LOGS | q: live` と `COPY MODE | q: live` に短縮し、コピーモードを終了するとタイトルと時刻に戻ります。
 
 ## マウスとキー
 

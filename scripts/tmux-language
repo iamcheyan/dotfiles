@@ -1,0 +1,46 @@
+#!/bin/sh
+# Select the public tmux UI language and keep it across new sessions/reloads.
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+. "$SCRIPT_DIR/tmux-ui-language.sh"
+
+lang=${1:-}
+case "$lang" in
+  en|zh|ja) ;;
+  *) dotfiles_tmux_msg language_usage >&2; exit 2 ;;
+esac
+
+config_dir=$HOME/.config/tmux
+preference=$config_dir/language.conf
+locale_file=$HOME/dotfiles/config/tmux/scripts/lang/$lang.conf
+[ -r "$locale_file" ] || { dotfiles_tmux_msg locale_missing "$locale_file" >&2; exit 1; }
+
+# Only replace a file owned by this selector. Never erase a user's other options.
+if [ -L "$preference" ] || { [ -e "$preference" ] &&
+  ! grep -Eq '^set -g @dotfiles_lang (en|zh|ja)$' "$preference"; }; then
+  dotfiles_tmux_msg "$lang" language_conflict >&2
+  exit 1
+fi
+if [ -e "$preference" ] && [ "$(wc -l < "$preference")" -ne 1 ]; then
+  dotfiles_tmux_msg "$lang" language_conflict >&2
+  exit 1
+fi
+mkdir -p "$config_dir"
+tmp=$(mktemp "$config_dir/.language.conf.XXXXXXXX") || exit 1
+trap 'rm -f -- "$tmp"' EXIT HUP INT TERM
+printf 'set -g @dotfiles_lang %s\n' "$lang" > "$tmp"
+chmod 600 "$tmp"
+mv -f -- "$tmp" "$preference"
+trap - EXIT HUP INT TERM
+
+# Apply to the current server when there is one; otherwise the next session
+# picks up language.conf. TMUX selects the right socket for temporary servers.
+if command -v tmux >/dev/null 2>&1 && { [ -n "${TMUX:-}" ] || tmux has-session >/dev/null 2>&1; }; then
+  tmux set-option -g @dotfiles_lang "$lang"
+  tmux source-file "$locale_file"
+  tmux refresh-client -S >/dev/null 2>&1 || true
+  tmux display-message "$(dotfiles_tmux_msg "$lang" language_set)" >/dev/null 2>&1 || dotfiles_tmux_msg "$lang" language_set
+else
+  dotfiles_tmux_msg "$lang" language_set
+fi

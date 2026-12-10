@@ -7,12 +7,19 @@
 
 set -u
 
+source "$(dirname -- "$0")/../tmux-ui-language.sh"
+
 info() {
-    printf '%s\n' "$*"
+    dotfiles_tmux_msg "$@"
 }
 
 warning() {
-    printf 'warning: %s\n' "$*" >&2
+    case "$1" in
+        tpm_conflict) dotfiles_tmux_msg tpm_conflict "$2" >&2 ;;
+        mkdir_failed) dotfiles_tmux_msg mkdir_failed "$2" >&2 ;;
+        source_failed) dotfiles_tmux_msg source_failed "$2" >&2 ;;
+        *) dotfiles_tmux_msg warning "$(dotfiles_tmux_msg "$@")" >&2 ;;
+    esac
 }
 
 config_path="${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"
@@ -20,16 +27,16 @@ if [ ! -f "$config_path" ]; then
     config_path="$HOME/.tmux.conf"
 fi
 if [ ! -f "$config_path" ]; then
-    warning "tmux configuration not found; skipping TPM and plugin setup."
+    warning config_missing
     exit 0
 fi
 
 if ! command -v tmux >/dev/null 2>&1; then
-    info "tmux is not installed; skipping TPM and plugin setup."
+    info tmux_missing
     exit 0
 fi
 if ! command -v git >/dev/null 2>&1; then
-    info "git is not installed; skipping TPM and plugin setup."
+    info git_missing
     exit 0
 fi
 
@@ -39,26 +46,26 @@ tpm_dir="$plugin_dir/tpm"
 
 if [ ! -d "$tpm_dir" ]; then
     mkdir -p "$plugin_dir" || {
-        warning "could not create $plugin_dir."
+        warning mkdir_failed "$plugin_dir"
         exit 0
     }
     if ! GIT_TERMINAL_PROMPT=0 git clone --depth 1 \
         https://github.com/tmux-plugins/tpm "$tpm_dir"; then
-        warning "could not clone TPM; tmux plugins were not installed."
+        warning clone_failed
         exit 0
     fi
 elif [ ! -d "$tpm_dir/.git" ] && [ ! -x "$tpm_dir/bin/install_plugins" ]; then
-    warning "$tpm_dir exists but is not a TPM checkout; refusing to overwrite it."
+    warning tpm_conflict "$tpm_dir"
     exit 0
 fi
 
 if [ ! -x "$tpm_dir/bin/install_plugins" ] || [ ! -x "$tpm_dir/bin/update_plugins" ]; then
-    warning "TPM is present but its installer scripts are missing; skipping."
+    warning tpm_scripts
     exit 0
 fi
 
 if ! tmux start-server 2>/dev/null; then
-    warning "could not start the tmux server; skipping TPM and plugin setup."
+    warning server_failed
     exit 0
 fi
 
@@ -68,7 +75,7 @@ if ! tmux has-session 2>/dev/null; then
     temporary_session="dotfiles-tpm-install-$$"
     if ! tmux new-session -d -s "$temporary_session" -c "$HOME" /bin/sh 2>/dev/null; then
         temporary_session=""
-        warning "could not create a temporary tmux session; skipping TPM setup."
+        warning session_failed
         exit 0
     fi
 fi
@@ -76,17 +83,17 @@ fi
 # TPM resolves its plugin directory from the tmux server environment, not from
 # the shell that invokes it. Set it before installing so fresh machines with no
 # prior tmux session still use the dotfiles XDG plugin path.
-tmux set-environment -g TMUX_PLUGIN_MANAGER_PATH "$plugin_dir/" || { warning "could not configure the tmux plugin path."; exit 0; }
+tmux set-environment -g TMUX_PLUGIN_MANAGER_PATH "$plugin_dir/" || { warning path_failed; exit 0; }
 export TMUX_PLUGIN_MANAGER_PATH="$plugin_dir/"
 
 
 status=0
 if ! "$tpm_dir/bin/install_plugins"; then
-    warning "TPM plugin installation reported an error."
+    warning install_failed
     status=1
 fi
 if ! "$tpm_dir/bin/update_plugins" all; then
-    warning "TPM plugin update reported an error."
+    warning update_failed
     status=1
 fi
 
@@ -94,15 +101,15 @@ fi
 # bindings are active and a later acceptance check does not see returned 127.
 if [ -n "$temporary_session" ]; then
     if ! tmux source-file "$config_path" 2>/dev/null; then
-        warning "could not source $config_path after plugin installation."
+        warning source_failed "$config_path"
         status=1
     fi
     tmux kill-session -t "$temporary_session" 2>/dev/null || true
 fi
 
 if [ "$status" -eq 0 ]; then
-    info "TPM and tmux plugins are installed."
+    info installed
 else
-    warning "TPM setup completed with warnings; inspect the output above."
+    warning setup_warnings
 fi
 exit 0

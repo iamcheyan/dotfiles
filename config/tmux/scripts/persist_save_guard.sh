@@ -29,6 +29,8 @@
 
 set -u
 
+source "${DOTFILES_DIR:-$HOME/dotfiles}/scripts/tmux-ui-language.sh"
+
 REAL_SAVE="$HOME/.config/tmux/plugins/tmux-persist/scripts/save.sh"
 
 # Reuse the plugin's own persist-dir resolution so we agree on where snapshots
@@ -79,7 +81,7 @@ while IFS= read -r sess; do
 	if session_has_windows "$sess"; then
 		SAVEABLE="$SAVEABLE"$'\n'"$sess"
 	else
-		[ -n "$QUIET" ] || echo "persist-save-guard: skipping empty session '$sess'" >&2
+		[ -n "$QUIET" ] || dotfiles_tmux_msg skip_empty "$sess" >&2
 		SKIP_EMPTY="$SKIP_EMPTY"$'\n'"$sess"
 	fi
 done < <(collect_target_sessions)

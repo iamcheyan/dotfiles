@@ -22,5 +22,6 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
 if [ -x "$SCRIPT_DIR/tmux-clipboard-copy" ]; then
     exec "$SCRIPT_DIR/tmux-clipboard-copy"
 fi
-printf 'tmux-copy: tmux-clipboard-copy helper not found\n' >&2
+. "$SCRIPT_DIR/tmux-ui-language.sh"
+dotfiles_tmux_msg copy_missing >&2
 exit 1
