@@ -144,7 +144,7 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 
 当前配置的 `Enter`、`y` 和鼠标拖选松手都使用同一剪贴板辅助脚本。在复制模式内，复制会清掉选区但不会退出；`Alt+y` 仍会退出并粘贴到当前 pane。
 
-复制后停在旧行时，日志进程仍在后台输出。状态栏右侧暂时隐藏 pane 标题和时间，默认英文在有新日志时显示 `COPY MODE | New logs in background | q: live | y: copy`；窄于 72 列时显示 `NEW LOGS | q: live`。按 `Prefix + L` 可切换中、日、英三语。可以继续选取旧行；按 `q` 返回实时输出并恢复原标题和时间。状态栏按 tmux 的刷新周期更新，提示可能延迟几秒。
+复制后停在旧行时，日志进程仍在后台输出。状态栏右侧暂时隐藏 pane 标题和时间，改用当前选择语言提示；英文有未显示新日志时显示 `COPY MODE | New logs in background | q: live | y: copy`，中文显示 `复制模式 | 后台有新日志 | q: 看最新 | y: 再复制`，日文显示 `コピー中 | 新着ログあり | q: 最新へ | y: 再コピー`。窄于 72 列只保留短句。按 `Prefix + L` 切换语言；按 `q` 返回实时输出并恢复原标题和时间。状态栏按 tmux 的刷新周期更新，提示可能延迟几秒。
 
 ## 依赖项
 
@@ -328,7 +328,7 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 
 `Enter`, `y`, and mouse drag release all use the same clipboard helper. In copy mode, copying clears the selection without exiting; `Alt+y` still exits and pastes into the current pane.
 
-While the old lines remain in view, the log process continues writing in the background. The status bar temporarily replaces the pane title and clock with localized guidance. English is the default: unseen output shows `COPY MODE | New logs in background | q: live | y: copy`, or `NEW LOGS | q: live` below 72 columns. Use `Prefix + L` to choose English, Chinese, or Japanese. You can select more old text; `q` returns to live output and restores the title and clock. The hint follows tmux's status refresh interval, so it may appear a few seconds later.
+While the old lines remain in view, the log process keeps writing in the background. The status bar replaces the pane title and clock with a hint in the selected language: English `COPY MODE | New logs in background | q: live | y: copy`, Chinese `复制模式 | 后台有新日志 | q: 看最新 | y: 再复制`, Japanese `コピー中 | 新着ログあり | q: 最新へ | y: 再コピー`. Below 72 columns only a short form remains. Use `Prefix + L` to change language; `q` returns to live output and restores the title and clock. The hint follows tmux's status refresh interval, so it may appear a few seconds later.
 
 ## Dependencies
 
@@ -512,7 +512,7 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 
 `Enter`、`y`、マウスドラッグ後のボタン解放は同じクリップボード用スクリプトを使います。コピーモードでは選択範囲だけを解除し、表示位置を維持します。`Alt+y` は従来どおりコピーモードを終了し、現在の pane に貼り付けます。
 
-古い行を表示したままでもログのプロセスは背後で出力を続けます。ステータスバー右側は pane タイトルと時刻の代わりに、選択した言語の案内を表示します。既定の英語では未表示の出力があると `COPY MODE | New logs in background | q: live | y: copy`、72 列未満では `NEW LOGS | q: live` になります。`Prefix + L` で英語・中国語・日本語を選べます。古い行を続けて選択でき、`q` でライブ出力へ戻るとタイトルと時刻が復帰します。表示の更新には数秒かかる場合があります。
+古い行を表示したままでもログのプロセスは背後で出力を続けます。ステータスバー右側は pane タイトルと時刻の代わりに、選択中の言語で案内します。英語は `COPY MODE | New logs in background | q: live | y: copy`、中国語は `复制模式 | 后台有新日志 | q: 看最新 | y: 再复制`、日本語は `コピー中 | 新着ログあり | q: 最新へ | y: 再コピー` です。72 列未満では短い表示だけになります。`Prefix + L` で言語を切り替え、`q` でライブ出力に戻るとタイトルと時刻が復帰します。表示の更新には数秒かかる場合があります。
 
 ## 依存関係
 

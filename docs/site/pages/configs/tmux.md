@@ -38,7 +38,7 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 三行真彩色配置缺一不可。只有 `default-terminal` 时，Neovim 的 `termguicolors` 可能不生效。
 
-进入复制模式后，状态栏右侧暂时隐藏 pane 标题与时间，改用英文提示。`pane_unseen_changes` 检测到后台新输出时显示 `COPY MODE | New logs in background | q: live | y: copy`；否则显示 `COPY MODE | View held | q: live | y: copy`。窗口窄于 72 列时分别缩短为 `NEW LOGS | q: live` 和 `COPY MODE | q: live`。按 `q` 返回实时输出后，标题与时间恢复。
+进入复制模式后，状态栏右侧暂时隐藏 pane 标题与时间，改用当前选择语言的提示。默认英文在有新日志时显示 `COPY MODE | New logs in background | q: live | y: copy`，无新日志时显示 `COPY MODE | View held | q: live | y: copy`；中文为 `复制模式 | 后台有新日志 | q: 看最新 | y: 再复制`，日文为 `コピー中 | 新着ログあり | q: 最新へ | y: 再コピー`。窗口窄于 72 列时只保留短句，例如 `NEW LOGS | q: live`、`新日志待看 | q: 实时`、`新着ログ | q: 最新`。按 `q` 返回实时输出后，标题与时间恢复。
 
 ## 鼠标与键位
 
@@ -301,7 +301,7 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 All three true-color settings are required. With only `default-terminal`, Neovim's `termguicolors` may not work.
 
-In copy mode, the right side of the status bar temporarily hides the pane title and clock. `pane_unseen_changes` selects `COPY MODE | New logs in background | q: live | y: copy` when output is pending, or `COPY MODE | View held | q: live | y: copy` otherwise. Below 72 columns these shorten to `NEW LOGS | q: live` and `COPY MODE | q: live`. Leaving copy mode restores the title and clock.
+In copy mode, the right side of the status bar temporarily hides the pane title and clock and uses the selected language. In the default English, `pane_unseen_changes` selects `COPY MODE | New logs in background | q: live | y: copy` while output is pending and `COPY MODE | View held | q: live | y: copy` otherwise; Chinese shows `复制模式 | 后台有新日志 | q: 看最新 | y: 再复制`, Japanese shows `コピー中 | 新着ログあり | q: 最新へ | y: 再コピー`. Below 72 columns only the short form remains, such as `NEW LOGS | q: live`, `新日志待看 | q: 实时`, or `新着ログ | q: 最新`. Leaving copy mode restores the title and clock.
 
 ## Mouse and Keys
 
@@ -560,7 +560,7 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 真のカラー設定 3 行はすべて必要です。`default-terminal` だけでは、Neovim の `termguicolors` が動作しない場合があります。
 
-コピーモード中はステータスバー右側の pane タイトルと時刻を一時的に隠し、案内を英語で表示します。`pane_unseen_changes` が新しい出力を検出したら `COPY MODE | New logs in background | q: live | y: copy`、まだなければ `COPY MODE | View held | q: live | y: copy` と表示します。72 列未満ではそれぞれ `NEW LOGS | q: live` と `COPY MODE | q: live` に短縮し、コピーモードを終了するとタイトルと時刻に戻ります。
+コピーモード中はステータスバー右側の pane タイトルと時刻を一時的に隠し、選択中の言語で案内します。既定の英語では `pane_unseen_changes` が新着出力を検出すると `COPY MODE | New logs in background | q: live | y: copy`、なければ `COPY MODE | View held | q: live | y: copy` を表示し、中国語は `复制模式 | 后台有新日志 | q: 看最新 | y: 再复制`、日本語は `コピー中 | 新着ログあり | q: 最新へ | y: 再コピー` になります。72 列未満では `NEW LOGS | q: live`、`新日志待看 | q: 实时`、`新着ログ | q: 最新` のような短い表示だけになります。コピーモードを終了するとタイトルと時刻に戻ります。
 
 ## マウスとキー
 
