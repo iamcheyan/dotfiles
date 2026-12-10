@@ -28,7 +28,7 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 三行真彩色配置缺一不可。只有 `default-terminal` 时，Neovim 的 `termguicolors` 可能不生效。
 
-复制模式中如果 pane 收到尚未显示的新日志，`status-right` 会通过 `pane_unseen_changes` 显示 `[+log]`。旧行仍保持在阅读位置，按 `q` 返回实时输出并清除提示。
+进入复制模式后，状态栏右侧暂时隐藏 pane 标题与时间，改为显示旧行固定、是否有新日志，以及 `q` 返回最新、`y` 再复制的提示。`pane_unseen_changes` 检测到后台新输出时，会显示「复制中 · 后台有新日志 · q看最新 · y再复制」；窗口窄于 72 列时改为「新日志待看 · q回实时」。按 `q` 返回实时输出后，标题与时间恢复。
 
 ## 鼠标与键位
 
@@ -281,7 +281,7 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 All three true-color settings are required. With only `default-terminal`, Neovim's `termguicolors` may not work.
 
-In copy mode, `status-right` uses `pane_unseen_changes` to show `[+log]` when new log output has not been shown. The old lines stay in view; press `q` to return to live output and clear the indicator.
+In copy mode, the right side of the status bar temporarily hides the pane title and clock. Instead it explains that the old lines are fixed in place, whether new logs arrived, and how to use `q` to return to live output or `y` to copy again. When `pane_unseen_changes` detects background output, the full hint reads `复制中 · 后台有新日志 · q看最新 · y再复制` (copy mode, new logs, `q` for live output, `y` to copy again). Below 72 columns it becomes `新日志待看 · q回实时`. Leaving copy mode restores the title and clock.
 
 ## Mouse and Keys
 
@@ -530,7 +530,7 @@ set -g status-style "bg=#13a10e,fg=#000000"
 
 真のカラー設定 3 行はすべて必要です。`default-terminal` だけでは、Neovim の `termguicolors` が動作しない場合があります。
 
-コピーモード中にまだ表示していないログの出力があれば、`status-right` は `pane_unseen_changes` を使って `[+log]` を表示します。古い行は表示位置に残り、`q` でライブ出力に戻ると表示は消えます。
+コピーモード中はステータスバー右側の pane タイトルと時刻を一時的に隠し、古い行の表示位置、新しいログの有無、`q` でライブ出力へ戻る操作、`y` での再コピーを案内します。`pane_unseen_changes` が新しい出力を検出すると「复制中 · 后台有新日志 · q看最新 · y再复制」と表示します（コピー中・新着ログ・`q` で最新へ・`y` で再コピー）。72 列未満では「新日志待看 · q回实时」に短縮します。コピーモードを終了するとタイトルと時刻に戻ります。
 
 ## マウスとキー
 

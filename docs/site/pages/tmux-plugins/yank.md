@@ -144,7 +144,7 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 
 当前配置的 `Enter`、`y` 和鼠标拖选松手都使用同一剪贴板辅助脚本。在复制模式内，复制会清掉选区但不会退出；`Alt+y` 仍会退出并粘贴到当前 pane。
 
-复制后停在旧行时，日志进程仍在后台输出。tmux 收到尚未显示的新内容后，状态栏出现 `[+log]`；可以继续选取旧行，按 `q` 才返回实时输出并清除提示。状态栏按 tmux 的刷新周期更新，提示可能延迟几秒。
+复制后停在旧行时，日志进程仍在后台输出。状态栏右侧会暂时隐藏 pane 标题与时间，提示当前在复制模式；有未显示的新日志时显示「复制中 · 后台有新日志 · q看最新 · y再复制」。窄于 72 列的终端显示「新日志待看 · q回实时」。可以继续选取旧行；按 `q` 返回实时输出，右侧恢复标题和时间。状态栏按 tmux 的刷新周期更新，提示可能延迟几秒。
 
 ## 依赖项
 
@@ -328,7 +328,7 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 
 `Enter`, `y`, and mouse drag release all use the same clipboard helper. In copy mode, copying clears the selection without exiting; `Alt+y` still exits and pastes into the current pane.
 
-While the old lines remain in view, the log process continues writing in the background. When tmux receives output that is not shown in copy mode, `[+log]` appears in the status bar. You can select more old text; press `q` to return to live output and clear the indicator. The badge follows tmux's status refresh interval, so it may appear a few seconds later.
+While the old lines remain in view, the log process continues writing in the background. The right side of the status bar temporarily replaces the pane title and clock with copy-mode guidance. On unseen output it reads `复制中 · 后台有新日志 · q看最新 · y再复制` (copy mode, new logs in the background, `q` for live output, `y` to copy again); below 72 columns it shows `新日志待看 · q回实时`. You can keep selecting old text; pressing `q` returns to live output and restores the title and clock. The hint follows tmux's status refresh interval, so it may appear a few seconds later.
 
 ## Dependencies
 
@@ -512,7 +512,7 @@ tmux server because it needs an attached terminal client with `Ms` capability.
 
 `Enter`、`y`、マウスドラッグ後のボタン解放は同じクリップボード用スクリプトを使います。コピーモードでは選択範囲だけを解除し、表示位置を維持します。`Alt+y` は従来どおりコピーモードを終了し、現在の pane に貼り付けます。
 
-古い行を表示したままでもログのプロセスは背後で出力を続けます。コピーモードでまだ表示していない出力を tmux が受け取ると、ステータスバーに `[+log]` が現れます。引き続き古い行を選択でき、`q` でライブ出力に戻ると表示は消えます。表示の更新は tmux のステータス更新間隔に従うため、数秒遅れる場合があります。
+古い行を表示したままでもログのプロセスは背後で出力を続けます。コピーモード中はステータスバー右側の pane タイトルと時刻を一時的に隠し、操作案内を表示します。未表示の出力があれば「复制中 · 后台有新日志 · q看最新 · y再复制」（コピー中・新着ログ・`q` で最新へ・`y` で再コピー）、72 列未満なら「新日志待看 · q回实时」と表示します。古い行を続けて選択でき、`q` でライブ出力に戻るとタイトルと時刻が復帰します。表示の更新には数秒かかる場合があります。
 
 ## 依存関係
 
